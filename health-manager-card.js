@@ -546,14 +546,35 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
 
   _history(a) {
     const historyState = this._config.history_entity ? this._hass?.states?.[this._config.history_entity] : null;
-    const events = historyState?.attributes?.events || a.availability_observation_events || [];
+    const rawEvents = historyState?.attributes?.events || a.availability_observation_events || [];
+    const events = Array.isArray(rawEvents) ? rawEvents : [];
     const eventCount = historyState?.state ?? a.availability_observation_event_count;
+    const explanations = {
+      became_unavailable: "The entity changed to unavailable.",
+      recovered: "The entity returned to an available state.",
+      availability_changed_to_unknown: "The entity changed from unavailable to unknown; this is not confirmed recovery.",
+      entity_missing: "The entity was absent from the latest Home Assistant entity snapshot. This is not treated as recovery.",
+      entity_returned: "The entity appeared again in the latest Home Assistant entity snapshot.",
+      source_changed: "The entity's source integration or device association changed.",
+    };
     const content = this._list(events.slice().reverse(), event => {
+      const action = String(event.action || event.event_type || "Event");
+      const label = action.replaceAll("_", " ");
       const ids = event.entity_ids || (event.entity_id ? [event.entity_id] : []);
-      return `<article class="record"><div class="record-heading"><strong>${this._esc(String(event.action || event.event_type || "Event").replaceAll("_", " "))}</strong><span class="muted">${this._date(event.occurred_at || event.timestamp)}</span></div><div class="entity-list">${ids.map(id => `<code>${this._esc(id)}</code>`).join("")}</div>${event.note ? `<p>${this._esc(event.note)}</p>` : ""}</article>`;
+      const timestamp = event.occurred_at || event.timestamp;
+      return `<details class="record history-event" name="availability-history">
+        <summary><div class="record-heading"><strong>${this._esc(label)}</strong><span class="muted">${this._date(timestamp)}</span></div></summary>
+        <div class="history-event-details">
+          <p>${this._esc(explanations[action] || "Availability history event recorded by Home Assistant Health Manager.")}</p>
+          <div class="muted">Recorded: ${this._esc(timestamp || "—")}</div>
+          <div class="muted">Affected entities (${this._number(ids.length)})</div>
+          <div class="entity-list">${ids.length ? ids.map(id => `<code>${this._esc(id)}</code>`).join("") : '<span class="muted">No entity IDs recorded.</span>'}</div>
+          ${event.note ? `<p>${this._esc(event.note)}</p>` : ""}
+        </div>
+      </details>`;
     });
     return `<div class="muted">Retained events: ${this._number(eventCount)}</div>` +
-      this._section("Recent availability history", content, historyState ? "A missing entity is not automatically treated as recovered." : "To show event details, set history_entity to the Unavailable Entity History Events sensor. A missing entity is not automatically treated as recovered.");
+      this._section("Recent availability history", content, historyState ? "Tap an event to view its details. A missing entity is not automatically treated as recovered." : "To show event details, set history_entity to the Unavailable Entity History Events sensor. Tap an event to view its details. A missing entity is not automatically treated as recovered.");
   }
 
   _render() {
