@@ -278,7 +278,16 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
   }
 
   _overview(a, state) {
-    const updates = a.platform_updates || a.platform_update_states || {};
+    const detailedUpdates = a.platform_updates && typeof a.platform_updates === "object" ? a.platform_updates : {};
+    const compactUpdates = a.platform_update_states && typeof a.platform_update_states === "object" ? a.platform_update_states : {};
+    const updates = { ...detailedUpdates };
+    for (const [key, compactState] of Object.entries(compactUpdates)) {
+      if (typeof compactState !== "string") continue;
+      const detailed = updates[key];
+      updates[key] = detailed && typeof detailed === "object"
+        ? { ...detailed, state: compactState }
+        : compactState;
+    }
     const status = String(state.state || "unknown").replaceAll("_", " ");
     const coverage = a.collection_coverage?.coverage_percent;
     const coverageText = coverage == null ? "—" : `${coverage}%`;
