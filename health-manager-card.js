@@ -107,9 +107,14 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
     const detailsOpen = [...this.shadowRoot.querySelectorAll("details")].map(
       (element) => Boolean(element.open)
     );
+    const activeElement = this.shadowRoot.activeElement;
+    const searchFocused = activeElement?.matches?.("[data-classification-search]") === true;
     return {
       scrollPositions,
       detailsOpen,
+      searchFocused,
+      searchSelectionStart: searchFocused ? activeElement.selectionStart : null,
+      searchSelectionEnd: searchFocused ? activeElement.selectionEnd : null,
       windowX: window.scrollX || 0,
       windowY: window.scrollY || 0,
     };
@@ -133,6 +138,13 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
         element.open = snapshot.detailsOpen[index];
       }
     });
+    if (snapshot.searchFocused) {
+      const search = this.shadowRoot.querySelector?.("[data-classification-search]");
+      search?.focus?.();
+      if (search && snapshot.searchSelectionStart !== null) {
+        search.setSelectionRange?.(snapshot.searchSelectionStart, snapshot.searchSelectionEnd);
+      }
+    }
     // Avoid redundant page scrolling: mobile Safari can interrupt nested
     // overflow momentum even when scrollTo receives the current coordinates.
     if (
