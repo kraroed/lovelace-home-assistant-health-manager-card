@@ -382,7 +382,7 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
         ? `Already classified: ${String(saved.classification || "saved").replaceAll("_", " ")} — ${saved.reason || "No reason recorded"}`
         : "Not yet classified";
       return `<label class="classification-entity"><input type="checkbox" data-classification-entity="${this._esc(entityId)}" ${saved ? "disabled" : ""} ${this._selectedUnknown.has(entityId) ? "checked" : ""}><span><strong>${this._esc(name)}</strong><small>${this._esc(entityId)}</small><small class="classification-existing ${saved ? "saved" : ""}">${this._esc(classificationText)}</small></span></label>`;
-    }).join("") : '<p class="muted">No non-button entities are currently in the unknown state.</p>';
+    }).join("") : '<p class="muted">No entities match the current search and filter.</p>';
     const review = this._classificationReview ? `
       <div class="classification-review">
         <strong>Review before saving</strong>
