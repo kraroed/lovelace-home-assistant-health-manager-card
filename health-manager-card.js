@@ -36,7 +36,7 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
       if (this._scrollEndTimer !== null) clearTimeout(this._scrollEndTimer);
       // Keep the DOM stable through iOS momentum-scroll pauses. The native
       // scrollend event below flushes immediately when momentum truly ends.
-      this._scrollEndTimer = setTimeout(this._finishScrolling, 700);
+      this._scrollEndTimer = setTimeout(this._finishScrolling, 1800);
     };
     this.shadowRoot.addEventListener?.("scroll", this._handleScroll, true);
     this.shadowRoot.addEventListener?.("scrollend", this._finishScrolling, true);

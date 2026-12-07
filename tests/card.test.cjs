@@ -803,10 +803,10 @@ test("coalesces repeated Home Assistant updates until nested scrolling settles",
   assert.equal(card.shadowRoot.innerHTML, originalHtml, "the visible DOM must remain unchanged during scrolling");
   assert.equal(card.shadowRoot.scrollables.find(element => element.tagName === "NAV"), originalNav);
 
-  await new Promise(resolve => setTimeout(resolve, 230));
+  await new Promise(resolve => setTimeout(resolve, 950));
 
   assert.equal(card.shadowRoot.scrollables.find(element => element.tagName === "NAV"), originalNav,
-    "a brief pause during momentum scrolling must not replace the visible DOM");
+    "a longer pause between iOS momentum-scroll bursts must not replace the visible DOM");
   card.shadowRoot.dispatch("scrollend");
 
   assert.notEqual(card.shadowRoot.scrollables.find(element => element.tagName === "NAV"), originalNav);
