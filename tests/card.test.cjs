@@ -497,8 +497,17 @@ test("unknown navigation searches friendly names and IDs, filters saved state, a
   filter.value = "unclassified";
   await filter.fire("change");
   assert.match(card.shadowRoot.innerHTML, /sensor\.kids_lamp/);
+
+  search.value = "garden_cycle";
+  await search.fire("input");
+  assert.match(card.shadowRoot.innerHTML, /sensor\.garden_cycle/,
+    "search must also match entity IDs");
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /sensor\.kids_lamp/);
   await card.shadowRoot.querySelector("[data-classification-select-all]").fire("click");
-  assert.equal(card._selectedUnknown.has("sensor.kids_lamp"), true);
+  assert.equal(card._selectedUnknown.has("sensor.kids_lamp"), true,
+    "selection outside the visible search must be preserved");
+  assert.equal(card._selectedUnknown.has("sensor.garden_cycle"), true,
+    "select all must add visible unclassified matches");
   assert.equal(card._selectedUnknown.has("sensor.saved_garden"), false,
     "select all must never include already-classified entities");
 });
