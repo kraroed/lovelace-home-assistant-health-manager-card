@@ -704,7 +704,7 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
       });
     });
     this.shadowRoot.querySelector?.("[data-classification-review-select-all]")?.addEventListener("click", () => {
-      for (const item of this._classificationReviewItems()) {
+      for (const item of this._classificationReviewItems(this._attributes())) {
         this._selectedClassificationReviews.add(item.entity_id);
       }
       this._classificationReviewConfirmation = false;
@@ -725,7 +725,7 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
       this._render();
     });
     this.shadowRoot.querySelector?.("[data-classification-review-confirm]")?.addEventListener("click", async () => {
-      const dueIds = new Set(this._classificationReviewItems().map(item => item.entity_id));
+      const dueIds = new Set(this._classificationReviewItems(this._attributes()).map(item => item.entity_id));
       const ids = [...this._selectedClassificationReviews].filter(id => dueIds.has(id));
       if (!ids.length) return;
       const confirmButton = this.shadowRoot.querySelector?.("[data-classification-review-confirm]");
