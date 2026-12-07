@@ -914,11 +914,13 @@ test("renders compact platform update states when diagnostic details overflow", 
 
 test("normalizes detailed platform update objects and preserves missing detection", () => {
   const card = createCard();
-  card._hass.states["sensor.health_overview"].attributes.platform_updates = {
+  const detailedUpdates = {
     core: { entity_present: true, state: "off", update_available: false },
     supervisor: { entity_present: true, state: "on", update_available: true },
     operating_system: { entity_present: false, state: "missing", update_available: false },
   };
+  card._hass.states["sensor.health_overview"].attributes.platform_updates = detailedUpdates;
+  card._hass.states["sensor.diagnostic_details"].attributes.platform_updates = detailedUpdates;
 
   card._render();
 
