@@ -22,6 +22,7 @@ class FakeShadowRoot {
     this._html = "";
     this.elements = new Map();
     this.entityInputs = [];
+    this.reviewInputs = [];
     this.tabButtons = [];
     this.listeners = {};
   }
@@ -60,6 +61,12 @@ class FakeShadowRoot {
         element.disabled = / disabled/.test(match[2]);
         return element;
       });
+    this.reviewInputs = [...value.matchAll(/<input type="checkbox" data-classification-review-entity="([^"]+)"([^>]*)>/g)]
+      .map(match => {
+        const element = new FakeElement({ classificationReviewEntity: match[1] });
+        element.checked = / checked/.test(match[2]);
+        return element;
+      });
     this.tabButtons = [...value.matchAll(/<button data-tab="([^"]+)"/g)]
       .map(match => new FakeElement({ tab: match[1] }));
     for (const [selector, pattern] of [
@@ -70,6 +77,11 @@ class FakeShadowRoot {
       ["[data-classification-review]", /<button data-classification-review/],
       ["[data-classification-edit]", /<button data-classification-edit/],
       ["[data-classification-save]", /<button data-classification-save/],
+      ["[data-classification-review-select-all]", /<button data-classification-review-select-all/],
+      ["[data-classification-review-clear]", /<button data-classification-review-clear/],
+      ["[data-classification-review-start]", /<button data-classification-review-start/],
+      ["[data-classification-review-edit]", /<button data-classification-review-edit/],
+      ["[data-classification-review-confirm]", /<button data-classification-review-confirm/],
     ]) {
       if (pattern.test(value)) {
         const element = new FakeElement();
@@ -79,6 +91,10 @@ class FakeShadowRoot {
         if (selector === "[data-classification-save]") {
           element.disabled = /<button data-classification-save[^>]*disabled/.test(value);
         }
+        if (selector.startsWith("[data-classification-review-")) {
+          const attr = selector.slice(1, -1);
+          element.disabled = new RegExp(`<button ${attr}[^>]*disabled`).test(value);
+        }
         this.elements.set(selector, element);
       }
     }
@@ -86,6 +102,7 @@ class FakeShadowRoot {
   get innerHTML() { return this._html; }
   querySelectorAll(selector) {
     if (selector === "input[data-classification-entity]") return this.entityInputs;
+    if (selector === "input[data-classification-review-entity]") return this.reviewInputs;
     if (selector === "button[data-tab]") return this.tabButtons;
     if (selector === "details") return this.details || [];
     if (selector.includes("[data-preserve-scroll]")) return this.scrollables || [];
@@ -429,6 +446,73 @@ test("bulk classification supports select, reason, review, and one service call"
   });
   assert.equal(card._selectedUnknown.size, 0);
   assert.match(card.shadowRoot.innerHTML, /Successfully saved classification for 2 entities/);
+});
+
+test("classification review panel shows due entities and their saved explanations", () => {
+  const card = createCard();
+  card._hass.states["sensor.unknown_details"].attributes.entity_classification_records = [{
+    entity_id: "sensor.split-review",
+    classification: "seasonal",
+    reason: "Sprinklers are winterized.",
+  }];
+  card._tab = "unknown";
+  card._render();
+  assert.match(card.shadowRoot.innerHTML, /Review saved classifications/);
+  assert.match(card.shadowRoot.innerHTML, /data-classification-review-entity="sensor\.split-review"/);
+  assert.match(card.shadowRoot.innerHTML, /seasonal · Sprinklers are winterized\./);
+  assert.match(card.shadowRoot.innerHTML, /data-classification-review-start/);
+});
+
+test("bulk classification review previews selection and calls review service once", async () => {
+  const card = createCard();
+  card._hass.states["sensor.unknown_details"].attributes.classification_review_due_entities = [
+    { entity_id: "sensor.review_a", classification: "expected", reason: "Idle until used." },
+    { entity_id: "sensor.review_b", classification: "seasonal", reason: "Winter shutdown." },
+  ];
+  card._tab = "unknown";
+  const calls = [];
+  card._hass.callService = async (...args) => { calls.push(args); };
+  card._render();
+
+  const selectAll = card.shadowRoot.querySelector("[data-classification-review-select-all]");
+  await selectAll.fire("click");
+  assert.deepEqual([...card._selectedClassificationReviews].sort(), ["sensor.review_a", "sensor.review_b"]);
+  await card.shadowRoot.querySelector("[data-classification-review-start]").fire("click");
+  assert.equal(card._classificationReviewConfirmation, true);
+  assert.match(card.shadowRoot.innerHTML, /Confirm review/);
+  assert.match(card.shadowRoot.innerHTML, /Winter shutdown\./);
+
+  await card.shadowRoot.querySelector("[data-classification-review-confirm]").fire("click");
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], "home_assistant_health_manager");
+  assert.equal(calls[0][1], "review_entity_classifications");
+  assert.deepEqual(calls[0][2], { entity_ids: ["sensor.review_a", "sensor.review_b"] });
+  assert.equal(card._selectedClassificationReviews.size, 0);
+  assert.match(card.shadowRoot.innerHTML, /Successfully confirmed review of 2 classifications/);
+});
+
+test("classification review selection drops entities no longer due", () => {
+  const card = createCard();
+  card._selectedClassificationReviews.add("sensor.no_longer_due");
+  card._tab = "unknown";
+  card._render();
+  assert.equal(card._selectedClassificationReviews.has("sensor.no_longer_due"), false);
+});
+
+test("classification review service failures are visible and do not claim success", async () => {
+  const card = createCard();
+  card._hass.states["sensor.unknown_details"].attributes.classification_review_due_entities = [
+    { entity_id: "sensor.review_failure", classification: "expected", reason: "Idle." },
+  ];
+  card._selectedClassificationReviews.add("sensor.review_failure");
+  card._classificationReviewConfirmation = true;
+  card._tab = "unknown";
+  card._hass.callService = async () => { throw new Error("review service unavailable"); };
+  card._render();
+  await card.shadowRoot.querySelector("[data-classification-review-confirm]").fire("click");
+  assert.match(card.shadowRoot.innerHTML, /Review failed; no success was reported/);
+  assert.match(card.shadowRoot.innerHTML, /review service unavailable/);
+  assert.equal(card._classificationReviewConfirmation, true);
 });
 
 test("bulk save excludes entities classified after selection", async () => {
