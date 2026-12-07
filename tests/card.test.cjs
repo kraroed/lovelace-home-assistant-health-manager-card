@@ -512,6 +512,20 @@ test("unknown navigation searches friendly names and IDs, filters saved state, a
     "select all must never include already-classified entities");
 });
 
+test("unknown navigation explains when the current search and filter have no matches", async () => {
+  const card = createCard();
+  card._hass.states["sensor.kids_lamp"] = { state: "unknown", attributes: { friendly_name: "Kids Lamp" } };
+  card._tab = "unknown";
+  card._render();
+
+  const search = card.shadowRoot.querySelector("[data-classification-search]");
+  search.value = "no-such-entity";
+  await search.fire("input");
+
+  assert.match(card.shadowRoot.innerHTML, /No entities match the current search and filter\\./);
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /No non-button entities are currently in the unknown state/);
+});
+
 test("classification review panel shows due entities and their saved explanations", () => {
   const card = createCard();
   card._hass.states["sensor.unknown_details"].attributes.classification_review_due_entities = ["sensor.split-review"];
