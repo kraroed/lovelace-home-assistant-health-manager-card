@@ -1,5 +1,5 @@
 /* Home Assistant Health Manager Lovelace card */
-const CARD_VERSION = "0.1.0-beta.21";
+const CARD_VERSION = "0.1.0-beta.22";
 const DEFAULT_ENTITY = "sensor.health_overview";
 
 class HomeAssistantHealthManagerCard extends HTMLElement {
@@ -734,7 +734,7 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
         await this._hass.callService("home_assistant_health_manager", "review_entity_classifications", {
           entity_ids: ids,
         });
-        this._classificationReviewStatus = `Successfully confirmed review of ${ids.length} classification(s). Home Assistant is updating the review summary.`;
+        this._classificationReviewStatus = `Successfully confirmed review of ${ids.length} ${ids.length === 1 ? "classification" : "classifications"}. Home Assistant is updating the review summary.`;
         this._selectedClassificationReviews.clear();
         this._classificationReviewConfirmation = false;
       } catch (error) {
