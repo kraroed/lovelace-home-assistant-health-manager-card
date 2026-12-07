@@ -285,7 +285,7 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
       if (typeof compactState !== "string") continue;
       const detailed = updates[key];
       updates[key] = detailed && typeof detailed === "object"
-        ? { ...detailed, state: compactState }
+        ? { ...detailed, state: detailed.state ?? compactState }
         : compactState;
     }
     const status = String(state.state || "unknown").replaceAll("_", " ");
