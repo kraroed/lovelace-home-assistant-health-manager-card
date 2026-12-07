@@ -1,5 +1,5 @@
 /* Home Assistant Health Manager Lovelace card */
-const CARD_VERSION = "0.1.0-beta.21";
+const CARD_VERSION = "0.1.0-beta.22";
 const DEFAULT_ENTITY = "sensor.health_overview";
 
 class HomeAssistantHealthManagerCard extends HTMLElement {
@@ -13,6 +13,9 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
     this._classificationReason = "";
     this._classificationReview = false;
     this._classificationStatus = "";
+    this._selectedClassificationReviews = new Set();
+    this._classificationReviewConfirmation = false;
+    this._classificationReviewStatus = "";
     this._isScrolling = false;
     this._pendingHassRender = false;
     this._scrollEndTimer = null;
@@ -382,6 +385,61 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
       </section>`;
   }
 
+  _classificationReviewItems(attributes = {}) {
+    const saved = this._savedClassificationMap(attributes);
+    const due = Array.isArray(attributes.classification_review_due_entities)
+      ? attributes.classification_review_due_entities : [];
+    return due.map(item => {
+      const entityId = typeof item === "string" ? item : item?.entity_id;
+      if (typeof entityId !== "string") return null;
+      return {
+        ...(saved.get(entityId) || {}),
+        ...(typeof item === "object" && item ? item : {}),
+        entity_id: entityId,
+      };
+    }).filter(Boolean);
+  }
+
+  _classificationReviewPanel(attributes = {}) {
+    const due = this._classificationReviewItems(attributes);
+    const dueById = new Map(due.map(item => [item.entity_id, item]));
+    this._selectedClassificationReviews = new Set(
+      [...this._selectedClassificationReviews].filter(id => dueById.has(id))
+    );
+    const selected = [...this._selectedClassificationReviews];
+    const rows = due.map(item => {
+      const id = item.entity_id;
+      const friendlyName = this._hass?.states?.[id]?.attributes?.friendly_name || id;
+      const classification = String(item.classification || "saved").replaceAll("_", " ");
+      const reason = item.reason || item.review_reason || "No explanation recorded";
+      return `<label class="classification-review-entity"><input type="checkbox" data-classification-review-entity="${this._esc(id)}" ${this._selectedClassificationReviews.has(id) ? "checked" : ""}><span><strong>${this._esc(friendlyName)}</strong><small>${this._esc(id)}</small><small>${this._esc(classification)} · ${this._esc(reason)}</small></span></label>`;
+    }).join("") || '<p class="muted">No saved classifications currently need review.</p>';
+    const preview = this._classificationReviewConfirmation ? `
+      <div class="classification-review-confirmation">
+        <strong>Confirm review</strong>
+        <p>${selected.length} saved classification(s) will be marked as reviewed. Their classifications and reasons will not change.</p>
+        <div class="entity-list">${selected.map(id => {
+          const item = dueById.get(id);
+          return `<div><code>${this._esc(id)}</code><small>${this._esc(item?.classification || "saved")} · ${this._esc(item?.reason || item?.review_reason || "No explanation recorded")}</small></div>`;
+        }).join("")}</div>
+        <button data-classification-review-confirm ${selected.length ? "" : "disabled"}>Confirm reviews</button>
+        <button data-classification-review-edit>Edit selection</button>
+      </div>` : `
+      <div class="classification-review-controls">
+        <button data-classification-review-select-all ${due.length ? "" : "disabled"}>Select all due</button>
+        <button data-classification-review-clear ${selected.length ? "" : "disabled"}>Clear</button>
+        <button data-classification-review-start ${selected.length ? "" : "disabled"}>Review ${selected.length} selected</button>
+      </div>`;
+    return `
+      <section class="classification-review-panel">
+        <h3>Review saved classifications</h3>
+        <p class="muted">Confirm that existing classifications and explanations are still correct. This records a review date only; it does not change the classification or reason.</p>
+        <div class="classification-review-list">${rows}</div>
+        ${preview}
+        ${this._classificationReviewStatus ? `<p class="classification-status" role="status">${this._esc(this._classificationReviewStatus)}</p>` : ""}
+      </section>`;
+  }
+
   _unknown(a) {
     const counts = a.entity_classification_counts || {};
     const domains = a.unknown_counts_by_domain || {};
@@ -396,7 +454,7 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
       </div>
       ${this._section("Saved classification counts", `<div class="item-list">${Object.entries(counts).map(([key, value]) => `<div class="item"><strong>${this._esc(key.replaceAll("_", " "))}</strong><span>${this._number(value)}</span></div>`).join("") || '<p class="muted">No saved classification counts.</p>'}</div>`, "Raw unknown totals remain visible regardless of saved classifications.")}
       ${this._section("Unknown entities by domain", `<div class="item-list">${Object.entries(domains).sort((x,y) => Number(y[1])-Number(x[1])).map(([key, value]) => `<div class="item"><strong>${this._esc(key)}</strong><span>${this._number(value)}</span></div>`).join("") || '<p class="muted">No domain counts available.</p>'}</div>`)}
-      ${this._section("Classification reviews due", this._list(due, item => `<article class="record"><strong>${this._esc(item.entity_id || item)}</strong><div class="muted">${this._esc(item.classification || "classification review")} · ${this._esc(item.reason || item.review_reason || "Review requested")}</div></article>`))}
+      ${this._classificationReviewPanel(a)}
       ${this._classificationPanel(a)}
     `;
   }
@@ -556,6 +614,16 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
         .classification-controls button,.classification-review button,.classification-list-heading button{min-height:40px}
         .classification-review{border:1px solid var(--divider-color);border-radius:8px;padding:10px;margin-top:12px}
         .classification-status{padding:8px;border-radius:8px;background:var(--secondary-background-color);overflow-wrap:anywhere}
+        .classification-review-panel{border:1px solid var(--divider-color);border-radius:12px;padding:12px;margin-top:18px}
+        .classification-review-list{max-height:280px;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:1px solid var(--divider-color);border-radius:8px;margin:10px 0}
+        .classification-review-entity{display:flex;gap:10px;align-items:flex-start;padding:10px;border-top:1px solid var(--divider-color);cursor:pointer}
+        .classification-review-entity input{width:20px;height:20px;flex:0 0 auto;margin-top:2px}
+        .classification-review-entity span{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+        .classification-review-entity small,.classification-review-confirmation small{color:var(--secondary-text-color);overflow-wrap:anywhere;display:block}
+        .classification-review-controls{display:flex;gap:8px;flex-wrap:wrap}
+        .classification-review-controls button,.classification-review-confirmation button{min-height:40px}
+        .classification-review-confirmation{border:1px solid var(--divider-color);border-radius:8px;padding:10px;margin-top:12px}
+        .classification-review-confirmation .entity-list>div{min-width:100%;overflow-wrap:anywhere}
 
         code{font-size:.78rem;overflow-wrap:anywhere;background:var(--secondary-background-color);padding:3px 5px;border-radius:4px}
         details{margin-top:9px} summary{cursor:pointer;color:var(--primary-color)}
@@ -624,6 +692,54 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
       } catch (error) {
         this._classificationStatus = `Save failed; no success was reported. ${error?.message || "Check the Home Assistant service error and try again."}`;
         this._classificationReview = true;
+      }
+      this._render();
+    });
+    this.shadowRoot.querySelectorAll("input[data-classification-review-entity]").forEach(input => {
+      input.addEventListener("change", () => {
+        if (input.checked) this._selectedClassificationReviews.add(input.dataset.classificationReviewEntity);
+        else this._selectedClassificationReviews.delete(input.dataset.classificationReviewEntity);
+        this._classificationReviewConfirmation = false;
+        this._render();
+      });
+    });
+    this.shadowRoot.querySelector?.("[data-classification-review-select-all]")?.addEventListener("click", () => {
+      for (const item of this._classificationReviewItems(this._attributes())) {
+        this._selectedClassificationReviews.add(item.entity_id);
+      }
+      this._classificationReviewConfirmation = false;
+      this._render();
+    });
+    this.shadowRoot.querySelector?.("[data-classification-review-clear]")?.addEventListener("click", () => {
+      this._selectedClassificationReviews.clear();
+      this._classificationReviewConfirmation = false;
+      this._render();
+    });
+    this.shadowRoot.querySelector?.("[data-classification-review-start]")?.addEventListener("click", () => {
+      this._classificationReviewConfirmation = true;
+      this._classificationReviewStatus = "";
+      this._render();
+    });
+    this.shadowRoot.querySelector?.("[data-classification-review-edit]")?.addEventListener("click", () => {
+      this._classificationReviewConfirmation = false;
+      this._render();
+    });
+    this.shadowRoot.querySelector?.("[data-classification-review-confirm]")?.addEventListener("click", async () => {
+      const dueIds = new Set(this._classificationReviewItems(this._attributes()).map(item => item.entity_id));
+      const ids = [...this._selectedClassificationReviews].filter(id => dueIds.has(id));
+      if (!ids.length) return;
+      const confirmButton = this.shadowRoot.querySelector?.("[data-classification-review-confirm]");
+      if (confirmButton) confirmButton.disabled = true;
+      try {
+        await this._hass.callService("home_assistant_health_manager", "review_entity_classifications", {
+          entity_ids: ids,
+        });
+        this._classificationReviewStatus = `Successfully confirmed review of ${ids.length} ${ids.length === 1 ? "classification" : "classifications"}. Home Assistant is updating the review summary.`;
+        this._selectedClassificationReviews.clear();
+        this._classificationReviewConfirmation = false;
+      } catch (error) {
+        this._classificationReviewStatus = `Review failed; no success was reported. ${error?.message || "Check the Home Assistant service error and try again."}`;
+        this._classificationReviewConfirmation = true;
       }
       this._render();
     });
