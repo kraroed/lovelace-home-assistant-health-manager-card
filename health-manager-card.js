@@ -9,6 +9,8 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
     this._tab = "overview";
     this._config = null;
     this._selectedUnknown = new Set();
+    this._classificationSearch = "";
+    this._classificationFilter = "all";
     this._classificationChoice = "actionable";
     this._classificationReason = "";
     this._classificationReview = false;
@@ -105,9 +107,14 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
     const detailsOpen = [...this.shadowRoot.querySelectorAll("details")].map(
       (element) => Boolean(element.open)
     );
+    const activeElement = this.shadowRoot.activeElement;
+    const searchFocused = activeElement?.matches?.("[data-classification-search]") === true;
     return {
       scrollPositions,
       detailsOpen,
+      searchFocused,
+      searchSelectionStart: searchFocused ? activeElement.selectionStart : null,
+      searchSelectionEnd: searchFocused ? activeElement.selectionEnd : null,
       windowX: window.scrollX || 0,
       windowY: window.scrollY || 0,
     };
@@ -131,6 +138,13 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
         element.open = snapshot.detailsOpen[index];
       }
     });
+    if (snapshot.searchFocused) {
+      const search = this.shadowRoot.querySelector?.("[data-classification-search]");
+      search?.focus?.();
+      if (search && snapshot.searchSelectionStart !== null) {
+        search.setSelectionRange?.(snapshot.searchSelectionStart, snapshot.searchSelectionEnd);
+      }
+    }
     // Avoid redundant page scrolling: mobile Safari can interrupt nested
     // overflow momentum even when scrollTo receives the current coordinates.
     if (
@@ -344,20 +358,31 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
     const available = new Set(unclassified.map(([entityId]) => entityId));
     this._selectedUnknown = new Set([...this._selectedUnknown].filter(id => available.has(id)));
     const selected = [...this._selectedUnknown];
+    const search = this._classificationSearch.trim().toLocaleLowerCase();
+    const filteredUnknown = unknown.filter(([entityId, state]) => {
+      const saved = savedClassifications.has(entityId);
+      if (this._classificationFilter === "unclassified" && saved) return false;
+      if (this._classificationFilter === "classified" && !saved) return false;
+      if (!search) return true;
+      const name = state.attributes?.friendly_name || entityId;
+      return `${name} ${entityId}`.toLocaleLowerCase().includes(search);
+    });
+    const filteredUnclassified = filteredUnknown.filter(([entityId]) => unclassifiedIds.has(entityId));
+    const filteredSelectedCount = filteredUnclassified.filter(([entityId]) => this._selectedUnknown.has(entityId)).length;
     const choices = [
       ["actionable", "Actionable — investigate"],
       ["expected", "Expected — documented limitation"],
       ["setup_in_progress", "Setup in progress"],
       ["seasonal", "Seasonal — review when active"],
     ];
-    const entityRows = unknown.length ? unknown.map(([entityId, state]) => {
+    const entityRows = filteredUnknown.length ? filteredUnknown.map(([entityId, state]) => {
       const name = state.attributes?.friendly_name || entityId;
       const saved = savedClassifications.get(entityId);
       const classificationText = saved
         ? `Already classified: ${String(saved.classification || "saved").replaceAll("_", " ")} — ${saved.reason || "No reason recorded"}`
         : "Not yet classified";
       return `<label class="classification-entity"><input type="checkbox" data-classification-entity="${this._esc(entityId)}" ${saved ? "disabled" : ""} ${this._selectedUnknown.has(entityId) ? "checked" : ""}><span><strong>${this._esc(name)}</strong><small>${this._esc(entityId)}</small><small class="classification-existing ${saved ? "saved" : ""}">${this._esc(classificationText)}</small></span></label>`;
-    }).join("") : '<p class="muted">No non-button entities are currently in the unknown state.</p>';
+    }).join("") : '<p class="muted">No entities match the current search and filter.</p>';
     const review = this._classificationReview ? `
       <div class="classification-review">
         <strong>Review before saving</strong>
@@ -377,7 +402,11 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
         <h3>Classify unknown entities</h3>
         <p class="muted">Select unclassified entities, choose a classification, and provide a reason. Existing classifications and reasons are shown below and are protected from bulk overwrite here. Nothing is saved until you confirm.</p>
         <div class="classification-list">
-          <div class="classification-list-heading"><strong>Unknown (${unknown.length}) · Unclassified (${unclassified.length})</strong><button data-classification-select-all>Select all unclassified</button><button data-classification-clear>Clear</button></div>
+          <div class="classification-list-heading"><strong>Unknown (${unknown.length}) · Unclassified (${unclassified.length})</strong><span>${filteredUnknown.length} shown · ${selected.length} selected · ${filteredSelectedCount} shown selected</span><button data-classification-select-all>Select all ${filteredUnclassified.length} shown unclassified</button><button data-classification-clear>Clear all</button></div>
+          <div class="classification-filters">
+            <label>Search entities<input type="search" data-classification-search value="${this._esc(this._classificationSearch)}" placeholder="Friendly name or entity ID"></label>
+            <label>Show<select data-classification-filter><option value="all" ${this._classificationFilter === "all" ? "selected" : ""}>All unknown</option><option value="unclassified" ${this._classificationFilter === "unclassified" ? "selected" : ""}>Unclassified</option><option value="classified" ${this._classificationFilter === "classified" ? "selected" : ""}>Already classified</option></select></label>
+          </div>
           ${entityRows}
         </div>
         ${review}
@@ -604,6 +633,9 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
         .classification-panel{border:1px solid var(--divider-color);border-radius:12px;padding:12px;margin-top:18px}
         .classification-list{max-height:320px;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:1px solid var(--divider-color);border-radius:8px;margin:10px 0}
         .classification-list-heading{position:sticky;top:0;background:var(--card-background-color);padding:9px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+        .classification-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px;padding:0 9px 9px}
+        .classification-filters label{display:grid;gap:5px;font-size:.82rem;color:var(--secondary-text-color);min-width:0}
+        .classification-filters input,.classification-filters select{box-sizing:border-box;width:100%;min-width:0;padding:9px;border:1px solid var(--divider-color);border-radius:8px;background:var(--card-background-color);color:var(--primary-text-color);font:inherit}
         .classification-entity{display:flex;gap:10px;align-items:flex-start;padding:10px;border-top:1px solid var(--divider-color);cursor:pointer}
         .classification-entity input{width:20px;height:20px;flex:0 0 auto;margin-top:2px}
         .classification-entity span{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
@@ -645,8 +677,25 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
         this._render();
       });
     });
+    this.shadowRoot.querySelector?.("[data-classification-search]")?.addEventListener("input", event => {
+      this._classificationSearch = event.target.value;
+      this._render();
+    });
+    this.shadowRoot.querySelector?.("[data-classification-filter]")?.addEventListener("change", event => {
+      this._classificationFilter = event.target.value;
+      this._render();
+    });
     this.shadowRoot.querySelector?.("[data-classification-select-all]")?.addEventListener("click", () => {
-      for (const entityId of this._unclassifiedUnknownIds()) {
+      const attributes = this._attributes();
+      const saved = this._savedClassificationMap(attributes);
+      const search = this._classificationSearch.trim().toLocaleLowerCase();
+      for (const [entityId, state] of Object.entries(this._hass?.states || {})) {
+        if (entityId.split(".", 1)[0] === "button" || state?.state !== "unknown" || saved.has(entityId)) continue;
+        if (this._classificationFilter === "classified") continue;
+        if (search) {
+          const name = state.attributes?.friendly_name || entityId;
+          if (!`${name} ${entityId}`.toLocaleLowerCase().includes(search)) continue;
+        }
         this._selectedUnknown.add(entityId);
       }
       this._classificationReview = false;

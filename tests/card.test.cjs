@@ -71,6 +71,8 @@ class FakeShadowRoot {
       .map(match => new FakeElement({ tab: match[1] }));
     for (const [selector, pattern] of [
       ["[data-classification-select-all]", /data-classification-select-all/],
+      ["[data-classification-search]", /<input type="search" data-classification-search/],
+      ["[data-classification-filter]", /<select data-classification-filter/],
       ["[data-classification-clear]", /data-classification-clear/],
       ["[data-classification-choice]", /<select data-classification-choice/],
       ["[data-classification-reason]", /<textarea data-classification-reason/],
@@ -108,7 +110,17 @@ class FakeShadowRoot {
     if (selector.includes("[data-preserve-scroll]")) return this.scrollables || [];
     return [];
   }
-  querySelector(selector) { return this.elements.get(selector) || null; }
+  querySelector(selector) {
+    const element = this.elements.get(selector) || null;
+    if (!element) return null;
+    if (selector === "[data-classification-search]") {
+      element.value = this._html.match(/<input type="search" data-classification-search value="([^"]*)"/)?.[1] || "";
+    }
+    if (selector === "[data-classification-filter]") {
+      element.value = this._html.match(/<select data-classification-filter><option value="([^"]+)" selected/)?.[1] || "all";
+    }
+    return element;
+  }
 }
 
 global.HTMLElement = class {
@@ -446,6 +458,72 @@ test("bulk classification supports select, reason, review, and one service call"
   });
   assert.equal(card._selectedUnknown.size, 0);
   assert.match(card.shadowRoot.innerHTML, /Successfully saved classification for 2 entities/);
+});
+
+
+
+test("unknown navigation searches friendly names and IDs, filters saved state, and preserves selection", async () => {
+  const card = createCard();
+  card._hass.states["sensor.kids_lamp"] = { state: "unknown", attributes: { friendly_name: "Kids Lamp" } };
+  card._hass.states["sensor.garden_cycle"] = { state: "unknown", attributes: { friendly_name: "Garden Cycle" } };
+  card._hass.states["sensor.saved_garden"] = { state: "unknown", attributes: { friendly_name: "Saved Garden" } };
+  card._hass.states["sensor.unknown_details"].attributes.entity_classification_records = [{
+    entity_id: "sensor.saved_garden", classification: "seasonal", reason: "Winterized.",
+  }];
+  card._tab = "unknown";
+  card._render();
+
+  const search = card.shadowRoot.querySelector("[data-classification-search]");
+  search.value = "kids";
+  await search.fire("input");
+  assert.match(card.shadowRoot.innerHTML, /sensor\.kids_lamp/);
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /sensor\.garden_cycle/);
+
+  const checkbox = card.shadowRoot.entityInputs.find(input => input.dataset.classificationEntity === "sensor.kids_lamp");
+  checkbox.checked = true;
+  await checkbox.fire("change");
+  assert.equal(card._selectedUnknown.has("sensor.kids_lamp"), true);
+
+  search.value = "";
+  await search.fire("input");
+  const filter = card.shadowRoot.querySelector("[data-classification-filter]");
+  filter.value = "classified";
+  await filter.fire("change");
+  assert.match(card.shadowRoot.innerHTML, /sensor\.saved_garden/);
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /sensor\.kids_lamp/);
+  assert.equal(card._selectedUnknown.has("sensor.kids_lamp"), true,
+    "changing filters must not discard selections outside the current view");
+
+  filter.value = "unclassified";
+  await filter.fire("change");
+  assert.match(card.shadowRoot.innerHTML, /sensor\.kids_lamp/);
+
+  search.value = "garden_cycle";
+  await search.fire("input");
+  assert.match(card.shadowRoot.innerHTML, /sensor\.garden_cycle/,
+    "search must also match entity IDs");
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /sensor\.kids_lamp/);
+  await card.shadowRoot.querySelector("[data-classification-select-all]").fire("click");
+  assert.equal(card._selectedUnknown.has("sensor.kids_lamp"), true,
+    "selection outside the visible search must be preserved");
+  assert.equal(card._selectedUnknown.has("sensor.garden_cycle"), true,
+    "select all must add visible unclassified matches");
+  assert.equal(card._selectedUnknown.has("sensor.saved_garden"), false,
+    "select all must never include already-classified entities");
+});
+
+test("unknown navigation explains when the current search and filter have no matches", async () => {
+  const card = createCard();
+  card._hass.states["sensor.kids_lamp"] = { state: "unknown", attributes: { friendly_name: "Kids Lamp" } };
+  card._tab = "unknown";
+  card._render();
+
+  const search = card.shadowRoot.querySelector("[data-classification-search]");
+  search.value = "no-such-entity";
+  await search.fire("input");
+
+  assert.ok(card.shadowRoot.innerHTML.includes("No entities match the current search and filter."));
+  assert.ok(!card.shadowRoot.innerHTML.includes("No non-button entities are currently in the unknown state"));
 });
 
 test("classification review panel shows due entities and their saved explanations", () => {
