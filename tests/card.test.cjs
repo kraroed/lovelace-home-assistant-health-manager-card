@@ -450,6 +450,7 @@ test("bulk classification supports select, reason, review, and one service call"
 
 test("classification review panel shows due entities and their saved explanations", () => {
   const card = createCard();
+  card._hass.states["sensor.unknown_details"].attributes.classification_review_due_entities = ["sensor.split-review"];
   card._hass.states["sensor.unknown_details"].attributes.entity_classification_records = [{
     entity_id: "sensor.split-review",
     classification: "seasonal",
