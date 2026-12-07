@@ -522,8 +522,8 @@ test("unknown navigation explains when the current search and filter have no mat
   search.value = "no-such-entity";
   await search.fire("input");
 
-  assert.match(card.shadowRoot.innerHTML, /No entities match the current search and filter\\./);
-  assert.doesNotMatch(card.shadowRoot.innerHTML, /No non-button entities are currently in the unknown state/);
+  assert.ok(card.shadowRoot.innerHTML.includes("No entities match the current search and filter."));
+  assert.ok(!card.shadowRoot.innerHTML.includes("No non-button entities are currently in the unknown state"));
 });
 
 test("classification review panel shows due entities and their saved explanations", () => {
