@@ -484,6 +484,8 @@ test("unknown navigation searches friendly names and IDs, filters saved state, a
   await checkbox.fire("change");
   assert.equal(card._selectedUnknown.has("sensor.kids_lamp"), true);
 
+  search.value = "";
+  await search.fire("input");
   const filter = card.shadowRoot.querySelector("[data-classification-filter]");
   filter.value = "classified";
   await filter.fire("change");
