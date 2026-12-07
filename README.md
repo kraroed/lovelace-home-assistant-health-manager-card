@@ -13,14 +13,14 @@ The card reads the integration's consolidated **Health Overview** sensor and pre
 - **Investigations** — unavailable investigation records, status counts, evidence, notes, and affected entities.
 - **History** — recent availability events when the optional history sensor is configured.
 
-The card includes an explicit entity-classification workflow in the **Unknown** view. Select currently unknown non-button entities, choose a classification, enter one shared reason, review the exact selection, and confirm a single bulk save. It does not automatically classify entities, suppress alerts, dismiss investigations, or change investigation statuses.
+The card includes explicit entity-classification workflows in the **Unknown** view. Select currently unknown non-button entities, choose a classification, enter one shared reason, review the exact selection, and confirm a single bulk save. Saved classifications that are due for review can also be selected, inspected with their existing classification and reason, previewed, and confirmed in one bulk review operation. Review confirmation records the review date only; it never changes the saved classification or reason. Neither workflow automatically classifies entities, suppresses alerts, dismisses investigations, or changes investigation statuses.
 
 ## Requirements
 
 - Home Assistant with Lovelace.
 - The Home Assistant Health Manager integration installed and configured.
 - The integration's Health Overview sensor available.
-- For bulk classification, use this card with the Home Assistant Health Manager integration. The card's bulk workflow depends on the integration's `entity_ids` service support; install compatible releases of both repositories. The integration's **0.1.0-beta.15** release includes the required classification helper fixes. This card's **0.1.0-beta.18** release adds nested Unknown-list scrolling improvements, offscreen row rendering optimizations, and avoids redundant page-scroll restoration. **0.1.0-beta.17** previously added render deferral during active scrolling and scroll-listener cleanup.
+- For bulk classification, use this card with the Home Assistant Health Manager integration. The card's bulk workflow depends on the integration's `entity_ids` service support; install compatible releases of both repositories. The integration's **0.1.0-beta.15** release includes the required classification helper fixes. This card's **0.1.0-beta.22** candidate adds a phone-friendly saved-classification review workflow with explicit bulk confirmation. **0.1.0-beta.21** includes nested Unknown-list scrolling improvements, offscreen row rendering optimizations, and avoids redundant page-scroll restoration. **0.1.0-beta.17** previously added render deferral during active scrolling and scroll-listener cleanup.
 
 ## Install with HACS
 
@@ -71,7 +71,7 @@ report_verification_entity: sensor.your_diagnostic_report_verification
 - Grouping is an association lead based on available evidence, not confirmation of a shared root cause.
 - Investigation statuses such as **Expected** and **Resolved** are user-managed tracking labels. They do not change availability counts or entity classifications.
 - Classification is limited to entities currently in the `unknown` state (excluding stateless `button` entities). The user must select entities, supply a non-empty reason, review the selection, and confirm. A bulk save is one integration service operation; it does not change entity states or remove raw unknown records.
-- Existing classifications can still be managed with the integration's native classification controls; this card panel focuses on classifying currently unknown entities.
+- Existing classifications can be reviewed directly in the card when their review is due. Classification changes and removals remain explicit integration actions; the review workflow only confirms that the saved classification and reason were checked.
 
 ## Development
 
