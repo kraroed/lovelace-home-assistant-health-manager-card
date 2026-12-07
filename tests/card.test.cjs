@@ -892,3 +892,39 @@ test("uses isolated momentum scrolling and skips offscreen classification row re
   assert.doesNotMatch(card.shadowRoot.innerHTML, /content-visibility:auto/);
   assert.doesNotMatch(card.shadowRoot.innerHTML, /contain:layout paint style/);
 });
+
+
+test("renders compact platform update states when diagnostic details overflow", () => {
+  const card = createCard();
+  const overview = card._hass.states["sensor.health_overview"];
+  delete overview.attributes.platform_updates;
+  overview.attributes.platform_update_states = {
+    core: "off",
+    supervisor: "off",
+    operating_system: "off",
+  };
+
+  card._render();
+
+  assert.match(card.shadowRoot.innerHTML, /<strong>core<\/strong><span>up to date<\/span>/);
+  assert.match(card.shadowRoot.innerHTML, /<strong>supervisor<\/strong><span>up to date<\/span>/);
+  assert.match(card.shadowRoot.innerHTML, /<strong>operating system<\/strong><span>up to date<\/span>/);
+  assert.doesNotMatch(card.shadowRoot.innerHTML, /not detected/);
+});
+
+test("normalizes detailed platform update objects and preserves missing detection", () => {
+  const card = createCard();
+  const detailedUpdates = {
+    core: { entity_present: true, state: "off", update_available: false },
+    supervisor: { entity_present: true, state: "on", update_available: true },
+    operating_system: { entity_present: false, state: "missing", update_available: false },
+  };
+  card._hass.states["sensor.health_overview"].attributes.platform_updates = detailedUpdates;
+  card._hass.states["sensor.diagnostic_details"].attributes.platform_updates = detailedUpdates;
+
+  card._render();
+
+  assert.match(card.shadowRoot.innerHTML, /<strong>core<\/strong><span>up to date<\/span>/);
+  assert.match(card.shadowRoot.innerHTML, /<strong>supervisor<\/strong><span>update available<\/span>/);
+  assert.match(card.shadowRoot.innerHTML, /<strong>operating system<\/strong><span>not detected<\/span>/);
+});
