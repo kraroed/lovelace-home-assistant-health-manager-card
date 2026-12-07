@@ -20,7 +20,7 @@ The card includes explicit entity-classification workflows in the **Unknown** vi
 - Home Assistant with Lovelace.
 - The Home Assistant Health Manager integration installed and configured.
 - The integration's Health Overview sensor available.
-- For bulk classification, use this card with the Home Assistant Health Manager integration. The card's bulk workflow depends on the integration's `entity_ids` service support; install compatible releases of both repositories. The integration's **0.1.0-beta.15** release includes the required classification helper fixes. This card's **0.1.0-beta.23** candidate adds search and filters to the Unknown entity list, including selection across filter changes and visible-match bulk selection. **0.1.0-beta.21** includes nested Unknown-list scrolling improvements, offscreen row rendering optimizations, and avoids redundant page-scroll restoration. **0.1.0-beta.17** previously added render deferral during active scrolling and scroll-listener cleanup.
+- For bulk classification, use this card with the Home Assistant Health Manager integration. The card's bulk workflow depends on the integration's `entity_ids` service support; install compatible releases of both repositories. The integration's **0.1.0-beta.15** release includes the required classification helper fixes. This card's **0.1.0-beta.24** release adds search and filters to the Unknown entity list, including selection across filter changes and visible-match bulk selection. **0.1.0-beta.21** includes nested Unknown-list scrolling improvements, offscreen row rendering optimizations, and avoids redundant page-scroll restoration. **0.1.0-beta.17** previously added render deferral during active scrolling and scroll-listener cleanup.
 
 ## Install with HACS
 
