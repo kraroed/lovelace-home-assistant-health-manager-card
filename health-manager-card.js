@@ -106,7 +106,11 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
       };
     });
     const detailsOpen = [...this.shadowRoot.querySelectorAll("details")].map(
-      (element) => Boolean(element.open)
+      (element, index) => ({
+        key: element.dataset?.detailsKey || null,
+        index,
+        open: Boolean(element.open),
+      })
     );
     const activeElement = this.shadowRoot.activeElement;
     const searchFocused = activeElement?.matches?.("[data-classification-search]") === true;
@@ -134,9 +138,18 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
         element.scrollLeft = position.left;
       }
     });
+    const openByKey = new Map(
+      snapshot.detailsOpen.filter(item => item.key).map(item => [item.key, item.open])
+    );
+    const openByIndex = new Map(
+      snapshot.detailsOpen.filter(item => !item.key).map(item => [item.index, item.open])
+    );
     this.shadowRoot.querySelectorAll("details").forEach((element, index) => {
-      if (index < snapshot.detailsOpen.length) {
-        element.open = snapshot.detailsOpen[index];
+      const key = element.dataset?.detailsKey;
+      if (key && openByKey.has(key)) {
+        element.open = openByKey.get(key);
+      } else if (!key && openByIndex.has(index)) {
+        element.open = openByIndex.get(index);
       }
     });
     if (snapshot.searchFocused) {
@@ -545,7 +558,6 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
     `;
   }
 
-
   _repairHistory() {
     const entityId = this._config.repair_investigations_entity;
     const state = entityId ? this._hass?.states?.[entityId] : null;
@@ -588,14 +600,72 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
 
   _history(a) {
     const historyState = this._config.history_entity ? this._hass?.states?.[this._config.history_entity] : null;
-    const events = historyState?.attributes?.events || a.availability_observation_events || [];
-    const eventCount = historyState?.state ?? a.availability_observation_event_count;
+    const historyEvents = historyState?.attributes?.events;
+    const overviewEvents = a.availability_observation_events;
+    const useHistoryEvents = Array.isArray(historyEvents) && historyEvents.length > 0;
+    const rawEvents = useHistoryEvents
+      ? historyEvents
+      : Array.isArray(overviewEvents)
+        ? overviewEvents
+        : Array.isArray(historyEvents)
+          ? historyEvents
+          : [];
+    const events = rawEvents;
+    const reportedEventCounts = [historyState?.state, a.availability_observation_event_count]
+      .filter(value => value !== undefined && value !== null && value !== "")
+      .map(Number)
+      .filter(Number.isFinite);
+    const eventCount = Math.max(events.length, ...reportedEventCounts);
+    const explanations = {
+      became_unavailable: "The entity changed to unavailable.",
+      recovered: "The entity returned to an available state.",
+      availability_changed_to_unknown: "The entity changed from unavailable to unknown; this is not confirmed recovery.",
+      entity_missing: "The entity was absent from the latest Home Assistant entity snapshot. This is not treated as recovery.",
+      entity_returned: "The entity appeared again in the latest Home Assistant entity snapshot.",
+      source_changed: "The entity's source integration or device association changed.",
+      investigation_started: "A user started tracking an unavailable-entity investigation.",
+      investigation_status_needs_review: "The user marked this investigation as needing review.",
+      investigation_status_investigating: "The user marked this investigation as in progress.",
+      investigation_status_waiting: "The user marked this investigation as waiting; a reminder is scheduled.",
+      investigation_status_resolved: "The user marked this investigation resolved for tracking; this does not verify that the underlying issue is fixed.",
+      investigation_status_expected: "The user marked this investigation as expected for tracking; it does not suppress or classify the entities.",
+    };
     const content = this._list(events.slice().reverse(), event => {
-      const ids = event.entity_ids || (event.entity_id ? [event.entity_id] : []);
-      return `<article class="record"><div class="record-heading"><strong>${this._esc(String(event.action || event.event_type || "Event").replaceAll("_", " "))}</strong><span class="muted">${this._date(event.occurred_at || event.timestamp)}</span></div><div class="entity-list">${ids.map(id => `<code>${this._esc(id)}</code>`).join("")}</div>${event.note ? `<p>${this._esc(event.note)}</p>` : ""}</article>`;
+      const record = event && typeof event === "object" && !Array.isArray(event) ? event : {};
+      const action = String(record.action || record.event_type || "Event");
+      const label = action.replaceAll("_", " ");
+      const ids = Array.isArray(record.entity_ids)
+        ? record.entity_ids.filter(id => typeof id === "string" && id.trim())
+        : [];
+      if (!ids.length && typeof record.entity_id === "string" && record.entity_id.trim()) {
+        ids.push(record.entity_id);
+      }
+      const timestamp = record.occurred_at || record.timestamp;
+      const detailsKey = JSON.stringify([action, timestamp || "", ids]);
+      return `<details class="record history-event" name="availability-history" data-details-key="${this._esc(detailsKey)}">
+        <summary><div class="record-heading"><strong>${this._esc(label)}</strong><span class="muted">${this._date(timestamp)}</span></div></summary>
+        <div class="history-event-details">
+          <p>${this._esc(explanations[action] || "Availability history event recorded by Home Assistant Health Manager.")}</p>
+          <div class="muted">Recorded: ${this._esc(timestamp || "—")}</div>
+          <div class="muted">Affected entities (${this._number(ids.length)})</div>
+          <div class="entity-list">${ids.length ? ids.map(id => `<code>${this._esc(id)}</code>`).join("") : '<span class="muted">No entity IDs recorded.</span>'}</div>
+          ${record.note ? `<p>${this._esc(record.note)}</p>` : ""}
+        </div>
+      </details>`;
     });
-    return `<div class="muted">Retained events: ${this._number(eventCount)}</div>` +
-      this._section("Recent availability history", content, historyState ? "A missing entity is not automatically treated as recovered." : "To show event details, set history_entity to the Unavailable Entity History Events sensor. A missing entity is not automatically treated as recovered.");
+    const totalRetained = Number(eventCount);
+    const eventWindowHint = Number.isFinite(totalRetained) && totalRetained > events.length
+      ? `Showing the ${events.length} most recent of ${this._number(totalRetained)} retained events. `
+      : `Showing ${events.length} recent events. `;
+    const historyHint = events.length
+      ? `${eventWindowHint}Tap an event to view its details. A missing entity is not automatically treated as recovered.`
+      : Number.isFinite(totalRetained) && totalRetained > 0
+        ? `The integration reports ${this._number(totalRetained)} retained events, but no event records are available from the configured sources. Check the dedicated History sensor's events attribute and the Health Overview fallback. A missing entity is not automatically treated as recovered.`
+        : historyState
+          ? "No retained availability events are currently available. A missing entity is not automatically treated as recovered."
+          : "No events are available from the Health Overview data. If the dedicated Unavailable Entity History Events sensor has a different entity ID on your installation, set history_entity to that ID. A missing entity is not automatically treated as recovered.";
+    return `<div class="muted">Total retained events: ${this._number(eventCount)}</div>` +
+      this._section("Recent history", content, historyHint);
   }
 
   _render() {

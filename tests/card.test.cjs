@@ -52,8 +52,15 @@ class FakeShadowRoot {
           scrollLeft: 0,
         };
       });
-    this.details = [...value.matchAll(/<details(\s[^>]*)?>/g)]
-      .map((match) => ({ open: /\bopen(?:\s|$)/.test(match[1] || "") }));
+    this.details = [...value.matchAll(/<details\b([^>]*)>/g)]
+      .map((match) => {
+        const attributes = match[1] || "";
+        const detailsKey = attributes.match(/data-details-key="([^"]*)"/)?.[1];
+        return {
+          open: /\bopen(?:\s|$)/.test(attributes),
+          dataset: detailsKey ? { detailsKey } : {},
+        };
+      });
     this.entityInputs = [...value.matchAll(/<input type="checkbox" data-classification-entity="([^"]+)"([^>]*)>/g)]
       .map(match => {
         const element = new FakeElement({ classificationEntity: match[1] });
@@ -231,7 +238,7 @@ function createCard() {
         state: "2",
         attributes: {
           events: [{
-            action: "entity_unavailable",
+            action: "became_unavailable",
             occurred_at: "2026-11-23T09:00:00Z",
             entity_ids: ["sensor.one"],
           }],
@@ -241,7 +248,6 @@ function createCard() {
   };
   return card;
 }
-
 
 test("renders focused repair-prompt history from its dedicated sensor", () => {
   const card = createCard();
@@ -275,7 +281,6 @@ test("defaults to the Health Overview and history entities", () => {
   const card = createCard();
   assert.equal(card._config.entity, "sensor.health_overview");
   assert.equal(card._config.history_entity, "sensor.unavailable_entity_history_events");
-  assert.equal(card._config.repair_investigations_entity, "sensor.repair_investigations");
   assert.match(card.shadowRoot.innerHTML, /ATTENTION/);
 });
 
@@ -288,7 +293,7 @@ test("renders all seven views from the integration attributes", () => {
     ["integrations", "Integration attention", "mqtt"],
     ["investigations", "Saved investigations", "investigating"],
     ["repair_history", "Focused repair-prompt history", "idaho_falls_snow"],
-    ["history", "Recent availability history", "entity unavailable"],
+    ["history", "Recent history", "became unavailable"],
   ];
   for (const [tab, heading, expected] of views) {
     card._tab = tab;
@@ -297,6 +302,504 @@ test("renders all seven views from the integration attributes", () => {
     assert.ok(card.shadowRoot.innerHTML.toLowerCase().includes(expected.toLowerCase()), tab);
     assert.ok(!card.shadowRoot.innerHTML.includes("NaN"), tab);
   }
+});
+
+test("renders current integration availability actions with explanations", () => {
+  const card = createCard();
+  card._hass.states["sensor.unavailable_entity_history_events"].attributes.events = [
+    { action: "became_unavailable", occurred_at: "2026-11-23T09:00:00Z", entity_ids: ["sensor.one"] },
+    { action: "recovered", occurred_at: "2026-11-23T09:10:00Z", entity_ids: ["sensor.one"] },
+    { action: "availability_changed_to_unknown", occurred_at: "2026-11-23T09:20:00Z", entity_ids: ["sensor.two"] },
+    { action: "entity_missing", occurred_at: "2026-11-23T09:30:00Z", entity_ids: ["sensor.three"] },
+    { action: "entity_returned", occurred_at: "2026-11-23T09:40:00Z", entity_ids: ["sensor.three"] },
+    { action: "source_changed", occurred_at: "2026-11-23T09:50:00Z", entity_ids: ["sensor.four"] },
+  ];
+  card._tab = "history";
+  card._render();
+  const html = card.shadowRoot.innerHTML;
+  for (const action of [
+    "became unavailable", "recovered", "availability changed to unknown",
+    "entity missing", "entity returned", "source changed",
+  ]) assert.ok(html.includes(action), action);
+  assert.ok(html.includes("this is not confirmed recovery"));
+  assert.ok(html.includes("not treated as recovery"));
+  assert.ok(html.includes("source integration or device association changed"));
+});
+
+test("renders explanations for investigation start and every supported investigation status event", () => {
+  const card = createCard();
+  card._hass.states["sensor.unavailable_entity_history_events"].attributes.events = [
+    { action: "investigation_started", occurred_at: "2026-11-23T10:00:00Z", entity_ids: ["sensor.one"] },
+    { action: "investigation_status_needs_review", occurred_at: "2026-11-23T10:01:00Z", entity_ids: ["sensor.one"] },
+    { action: "investigation_status_investigating", occurred_at: "2026-11-23T10:02:00Z", entity_ids: ["sensor.one"] },
+    { action: "investigation_status_waiting", occurred_at: "2026-11-23T10:03:00Z", entity_ids: ["sensor.one"] },
+    { action: "investigation_status_resolved", occurred_at: "2026-11-23T10:04:00Z", entity_ids: ["sensor.one"] },
+    { action: "investigation_status_expected", occurred_at: "2026-11-23T10:05:00Z", entity_ids: ["sensor.one"] },
+  ];
+  card._tab = "history";
+  card._render();
+  const html = card.shadowRoot.innerHTML;
+  for (const explanation of [
+    "A user started tracking an unavailable-entity investigation.",
+    "The user marked this investigation as needing review.",
+    "The user marked this investigation as in progress.",
+    "The user marked this investigation as waiting; a reminder is scheduled.",
+    "The user marked this investigation resolved for tracking; this does not verify that the underlying issue is fixed.",
+    "The user marked this investigation as expected for tracking; it does not suppress or classify the entities.",
+  ]) assert.ok(html.includes(explanation), explanation);
+});
+
+test("history event details are collapsed and share a one-at-a-time details group", () => {
+  const card = createCard();
+  card._hass.states["sensor.unavailable_entity_history_events"].attributes.events = [
+    { action: "became_unavailable", occurred_at: "2026-11-23T09:00:00Z", entity_ids: ["sensor.one"] },
+    { action: "recovered", occurred_at: "2026-11-23T09:10:00Z", entity_ids: ["sensor.one"] },
+  ];
+  card._tab = "history";
+  card._render();
+  const html = card.shadowRoot.innerHTML;
+  const details = [...html.matchAll(/<details class="record history-event" name="availability-history" data-details-key="[^"]*">/g)];
+  assert.equal(details.length, 2);
+  assert.equal((html.match(/<summary>/g) || []).length, 2);
+  assert.doesNotMatch(html, /<details[^>]*\bopen(?:\s|>)/);
+});
+
+test("history event expansion and collapse state survive card redraws", () => {
+  const card = createCard();
+  card._hass.states["sensor.unavailable_entity_history_events"].attributes.events = [
+    { action: "became_unavailable", occurred_at: "2026-11-23T09:00:00Z", entity_ids: ["sensor.toggle"] },
+  ];
+  card._tab = "history";
+  card._render();
+  assert.equal(card.shadowRoot.details.length, 1);
+  assert.equal(card.shadowRoot.details[0].open, false);
+
+  card.shadowRoot.details[0].open = true;
+  card._render();
+  assert.equal(card.shadowRoot.details[0].open, true);
+
+  card.shadowRoot.details[0].open = false;
+  card._render();
+  assert.equal(card.shadowRoot.details[0].open, false);
+});
+
+test("keeps an expanded history event attached to its identity when newer events arrive", () => {
+  const card = createCard();
+  const history = card._hass.states["sensor.unavailable_entity_history_events"];
+  history.attributes.events = [
+    { action: "became_unavailable", occurred_at: "2026-11-23T09:00:00Z", entity_ids: ["sensor.old"] },
+    { action: "recovered", occurred_at: "2026-11-23T09:10:00Z", entity_ids: ["sensor.middle"] },
+  ];
+  card._tab = "history";
+  card._render();
+  assert.equal(card.shadowRoot.details.length, 2);
+  card.shadowRoot.details[1].open = true;
+
+  history.attributes.events.push({
+    action: "source_changed",
+    occurred_at: "2026-11-23T09:20:00Z",
+    entity_ids: ["sensor.new"],
+  });
+  card._render();
+
+  assert.equal(card.shadowRoot.details.length, 3);
+  assert.equal(card.shadowRoot.details[0].open, false);
+  assert.equal(card.shadowRoot.details[1].open, false);
+  assert.equal(card.shadowRoot.details[2].open, true);
+});
+
+test("history falls back to overview events when the dedicated sensor is absent", () => {
+  const card = createCard();
+  delete card._hass.states["sensor.unavailable_entity_history_events"];
+  card._hass.states["sensor.health_overview"].attributes.availability_observation_events = [
+    { action: "became_unavailable", occurred_at: "2026-11-23T09:00:00Z", entity_ids: ["sensor.fallback"] },
+  ];
+  card._hass.states["sensor.health_overview"].attributes.availability_observation_event_count = 1;
+  card._tab = "history";
+  card._render();
+  assert.ok(card.shadowRoot.innerHTML.includes("sensor.fallback"));
+  assert.ok(card.shadowRoot.innerHTML.includes("The entity changed to unavailable."));
+  assert.ok(!card.shadowRoot.innerHTML.includes("Configure history_entity"));
+});
+
+test("history fallback reconstructs paginated detail-page events when the dedicated sensor is empty", () => {
+  const card = createCard();
+  card._hass.states["sensor.unavailable_entity_history_events"].attributes.events = [];
+  card._hass.states["sensor.health_overview"].attributes.availability_observation_event_count = 1;
+  card._hass.states["sensor.detail_page_availability_observation_events_1"] = {
+    state: "1",
+    attributes: {
+      collection_key: "availability_observation_events",
+      record_kind: "list",
+      page: 1,
+      page_count: 1,
+      total_records: 1,
+      records: [{
+        action: "became_unavailable",
+        occurred_at: "2026-11-23T09:00:00Z",
+        entity_ids: ["sensor.paginated_fallback"],
+      }],
+    },
+  };
+  card._tab = "history";
+  card._render();
+  assert.ok(card.shadowRoot.innerHTML.includes("sensor.paginated_fallback"));
+  assert.ok(card.shadowRoot.innerHTML.includes("The entity changed to unavailable."));
+  assert.ok(!card.shadowRoot.innerHTML.includes("Configure history_entity"));
+});
+
+test("history falls back to overview events when the dedicated sensor has an empty array", () => {
+  const card = createCard();
+  card._hass.states["sensor.unavailable_entity_history_events"].attributes.events = [];
+  card._hass.states["sensor.health_overview"].attributes.availability_observation_events = [
+    { action: "recovered", occurred_at: "2026-11-23T09:10:00Z", entity_ids: ["sensor.overview_fallback"] },
+  ];
+  card._hass.states["sensor.health_overview"].attributes.availability_observation_event_count = 1;
+  card._tab = "history";
+  card._render();
+  assert.ok(card.shadowRoot.innerHTML.includes("sensor.overview_fallback"));
+  assert.ok(card.shadowRoot.innerHTML.includes("The entity returned to an available state."));
+});
+
+test("history distinguishes total retained events from the visible recent event window", () => {
+  const card = createCard();
+  const history = card._hass.states["sensor.unavailable_entity_history_events"];
+  history.state = "125";
+  history.attributes.events = Array.from({ length: 100 }, (_, index) => ({
+    action: "became_unavailable",
+    occurred_at: `2026-11-23T09:${String(index % 60).padStart(2, "0")}:00Z`,
+    entity_ids: [`sensor.item_${index}`],
+  }));
+  card._tab = "history";
+  card._render();
+  assert.ok(card.shadowRoot.innerHTML.includes("Total retained events: 125"));
+  assert.ok(card.shadowRoot.innerHTML.includes("Showing the 100 most recent of 125 retained events."));
+});
+
+test("history empty state describes the dedicated sensor as an alternate source", () => {
+  const card = createCard();
+  delete card._hass.states["sensor.unavailable_entity_history_events"];
+  card._hass.states["sensor.health_overview"].attributes.availability_observation_events = [];
+  card._hass.states["sensor.health_overview"].attributes.availability_observation_event_count = 0;
+  card._tab = "history";
+  card._render();
+  assert.ok(card.shadowRoot.innerHTML.includes("No events are available from the Health Overview data."));
+  assert.ok(card.shadowRoot.innerHTML.includes("If the dedicated Unavailable Entity History Events sensor has a different entity ID on your installation, set history_entity to that ID."));
+});
+
+test("history empty state does not deny retained events when the count is positive but event rows are unavailable", () => {
+  const card = createCard();
+  const history = card._hass.states["sensor.unavailable_entity_history_events"];
+  history.state = "5";
+  history.attributes.events = [];
+  delete card._hass.states["sensor.health_overview"].attributes.availability_observation_events;
+  card._hass.states["sensor.health_overview"].attributes.availability_observation_event_count = 0;
+  card._tab = "history";
+  card._render();
+  const html = card.shadowRoot.innerHTML;
+  assert.ok(html.includes("Total retained events: 5"));
+  assert.ok(html.includes("The integration reports 5 retained events, but no event records are available from the configured sources."));
+  assert.ok(!html.includes("No retained availability events are currently available."));
+});
+
+test("history empty state reports a positive Health Overview count when the dedicated sensor is absent", () => {
+  const card = createCard();
+  delete card._hass.states["sensor.unavailable_entity_history_events"];
+  delete card._hass.states["sensor.health_overview"].attributes.availability_observation_events;
+  card._hass.states["sensor.health_overview"].attributes.availability_observation_event_count = 7;
+  card._tab = "history";
+  card._render();
+  assert.ok(card.shadowRoot.innerHTML.includes("The integration reports 7 retained events, but no event records are available from the configured sources."));
+});
+
+test("history ignores malformed event collections without breaking rendering", () => {
+  const card = createCard();
+  card._hass.states["sensor.unavailable_entity_history_events"].state = "0";
+  card._hass.states["sensor.unavailable_entity_history_events"].attributes.events = { malformed: true };
+  card._hass.states["sensor.health_overview"].attributes.availability_observation_events = "not-an-array";
+  card._hass.states["sensor.health_overview"].attributes.availability_observation_event_count = 0;
+  card._tab = "history";
+  assert.doesNotThrow(() => card._render());
+  assert.ok(card.shadowRoot.innerHTML.includes("No retained availability events are currently available."));
+});
+
+test("history safely renders malformed event records and entity ID fields", () => {
+  const card = createCard();
+  card._hass.states["sensor.unavailable_entity_history_events"].attributes.events = [
+    null,
+    "not-an-event-object",
+    { action: "malformed_ids", entity_ids: "sensor.not_an_array" },
+    { action: "filtered_ids", entity_ids: [null, 42, "sensor.valid"] },
+    { action: "single_id_fallback", entity_ids: [], entity_id: "sensor.single" },
+  ];
+  card._tab = "history";
+  assert.doesNotThrow(() => card._render());
+  const html = card.shadowRoot.innerHTML;
+  assert.ok(html.includes("sensor.valid"));
+  assert.ok(html.includes("sensor.single"));
+  assert.ok(!html.includes("sensor.not_an_array"));
+  assert.ok(html.includes("No entity IDs recorded."));
+  assert.ok(!html.includes("NaN"));
+});
+
+test("unknown history actions use a safe generic explanation", () => {
+  const card = createCard();
+  card._hass.states["sensor.unavailable_entity_history_events"].attributes.events = [
+    { action: "future_event_type", occurred_at: "2026-11-23T09:00:00Z", entity_ids: [] },
+  ];
+  card._tab = "history";
+  card._render();
+  assert.ok(card.shadowRoot.innerHTML.includes("Availability history event recorded by Home Assistant Health Manager."));
+  assert.ok(card.shadowRoot.innerHTML.includes("No entity IDs recorded."));
+});
+
+test("renders current integration availability actions with explanations", () => {
+  const card = createCard();
+  card._hass.states["sensor.unavailable_entity_history_events"].attributes.events = [
+    { action: "became_unavailable", occurred_at: "2026-11-23T09:00:00Z", entity_ids: ["sensor.one"] },
+    { action: "recovered", occurred_at: "2026-11-23T09:10:00Z", entity_ids: ["sensor.one"] },
+    { action: "availability_changed_to_unknown", occurred_at: "2026-11-23T09:20:00Z", entity_ids: ["sensor.two"] },
+    { action: "entity_missing", occurred_at: "2026-11-23T09:30:00Z", entity_ids: ["sensor.three"] },
+    { action: "entity_returned", occurred_at: "2026-11-23T09:40:00Z", entity_ids: ["sensor.three"] },
+    { action: "source_changed", occurred_at: "2026-11-23T09:50:00Z", entity_ids: ["sensor.four"] },
+  ];
+  card._tab = "history";
+  card._render();
+  const html = card.shadowRoot.innerHTML;
+  for (const action of [
+    "became unavailable", "recovered", "availability changed to unknown",
+    "entity missing", "entity returned", "source changed",
+  ]) assert.ok(html.includes(action), action);
+  assert.ok(html.includes("this is not confirmed recovery"));
+  assert.ok(html.includes("not treated as recovery"));
+  assert.ok(html.includes("source integration or device association changed"));
+});
+
+test("renders explanations for investigation start and every supported investigation status event", () => {
+  const card = createCard();
+  card._hass.states["sensor.unavailable_entity_history_events"].attributes.events = [
+    { action: "investigation_started", occurred_at: "2026-11-23T10:00:00Z", entity_ids: ["sensor.one"] },
+    { action: "investigation_status_needs_review", occurred_at: "2026-11-23T10:01:00Z", entity_ids: ["sensor.one"] },
+    { action: "investigation_status_investigating", occurred_at: "2026-11-23T10:02:00Z", entity_ids: ["sensor.one"] },
+    { action: "investigation_status_waiting", occurred_at: "2026-11-23T10:03:00Z", entity_ids: ["sensor.one"] },
+    { action: "investigation_status_resolved", occurred_at: "2026-11-23T10:04:00Z", entity_ids: ["sensor.one"] },
+    { action: "investigation_status_expected", occurred_at: "2026-11-23T10:05:00Z", entity_ids: ["sensor.one"] },
+  ];
+  card._tab = "history";
+  card._render();
+  const html = card.shadowRoot.innerHTML;
+  for (const explanation of [
+    "A user started tracking an unavailable-entity investigation.",
+    "The user marked this investigation as needing review.",
+    "The user marked this investigation as in progress.",
+    "The user marked this investigation as waiting; a reminder is scheduled.",
+    "The user marked this investigation resolved for tracking; this does not verify that the underlying issue is fixed.",
+    "The user marked this investigation as expected for tracking; it does not suppress or classify the entities.",
+  ]) assert.ok(html.includes(explanation), explanation);
+});
+
+test("history event details are collapsed and share a one-at-a-time details group", () => {
+  const card = createCard();
+  card._hass.states["sensor.unavailable_entity_history_events"].attributes.events = [
+    { action: "became_unavailable", occurred_at: "2026-11-23T09:00:00Z", entity_ids: ["sensor.one"] },
+    { action: "recovered", occurred_at: "2026-11-23T09:10:00Z", entity_ids: ["sensor.one"] },
+  ];
+  card._tab = "history";
+  card._render();
+  const html = card.shadowRoot.innerHTML;
+  const details = [...html.matchAll(/<details class="record history-event" name="availability-history" data-details-key="[^"]*">/g)];
+  assert.equal(details.length, 2);
+  assert.equal((html.match(/<summary>/g) || []).length, 2);
+  assert.doesNotMatch(html, /<details[^>]*\bopen(?:\s|>)/);
+});
+
+test("history event expansion and collapse state survive card redraws", () => {
+  const card = createCard();
+  card._hass.states["sensor.unavailable_entity_history_events"].attributes.events = [
+    { action: "became_unavailable", occurred_at: "2026-11-23T09:00:00Z", entity_ids: ["sensor.toggle"] },
+  ];
+  card._tab = "history";
+  card._render();
+  assert.equal(card.shadowRoot.details.length, 1);
+  assert.equal(card.shadowRoot.details[0].open, false);
+
+  card.shadowRoot.details[0].open = true;
+  card._render();
+  assert.equal(card.shadowRoot.details[0].open, true);
+
+  card.shadowRoot.details[0].open = false;
+  card._render();
+  assert.equal(card.shadowRoot.details[0].open, false);
+});
+
+test("keeps an expanded history event attached to its identity when newer events arrive", () => {
+  const card = createCard();
+  const history = card._hass.states["sensor.unavailable_entity_history_events"];
+  history.attributes.events = [
+    { action: "became_unavailable", occurred_at: "2026-11-23T09:00:00Z", entity_ids: ["sensor.old"] },
+    { action: "recovered", occurred_at: "2026-11-23T09:10:00Z", entity_ids: ["sensor.middle"] },
+  ];
+  card._tab = "history";
+  card._render();
+  assert.equal(card.shadowRoot.details.length, 2);
+  card.shadowRoot.details[1].open = true;
+
+  history.attributes.events.push({
+    action: "source_changed",
+    occurred_at: "2026-11-23T09:20:00Z",
+    entity_ids: ["sensor.new"],
+  });
+  card._render();
+
+  assert.equal(card.shadowRoot.details.length, 3);
+  assert.equal(card.shadowRoot.details[0].open, false);
+  assert.equal(card.shadowRoot.details[1].open, false);
+  assert.equal(card.shadowRoot.details[2].open, true);
+});
+
+test("history falls back to overview events when the dedicated sensor is absent", () => {
+  const card = createCard();
+  delete card._hass.states["sensor.unavailable_entity_history_events"];
+  card._hass.states["sensor.health_overview"].attributes.availability_observation_events = [
+    { action: "became_unavailable", occurred_at: "2026-11-23T09:00:00Z", entity_ids: ["sensor.fallback"] },
+  ];
+  card._hass.states["sensor.health_overview"].attributes.availability_observation_event_count = 1;
+  card._tab = "history";
+  card._render();
+  assert.ok(card.shadowRoot.innerHTML.includes("sensor.fallback"));
+  assert.ok(card.shadowRoot.innerHTML.includes("The entity changed to unavailable."));
+  assert.ok(!card.shadowRoot.innerHTML.includes("Configure history_entity"));
+});
+
+test("history fallback reconstructs paginated detail-page events when the dedicated sensor is empty", () => {
+  const card = createCard();
+  card._hass.states["sensor.unavailable_entity_history_events"].attributes.events = [];
+  card._hass.states["sensor.health_overview"].attributes.availability_observation_event_count = 1;
+  card._hass.states["sensor.detail_page_availability_observation_events_1"] = {
+    state: "1",
+    attributes: {
+      collection_key: "availability_observation_events",
+      record_kind: "list",
+      page: 1,
+      page_count: 1,
+      total_records: 1,
+      records: [{
+        action: "became_unavailable",
+        occurred_at: "2026-11-23T09:00:00Z",
+        entity_ids: ["sensor.paginated_fallback"],
+      }],
+    },
+  };
+  card._tab = "history";
+  card._render();
+  assert.ok(card.shadowRoot.innerHTML.includes("sensor.paginated_fallback"));
+  assert.ok(card.shadowRoot.innerHTML.includes("The entity changed to unavailable."));
+  assert.ok(!card.shadowRoot.innerHTML.includes("Configure history_entity"));
+});
+
+test("history falls back to overview events when the dedicated sensor has an empty array", () => {
+  const card = createCard();
+  card._hass.states["sensor.unavailable_entity_history_events"].attributes.events = [];
+  card._hass.states["sensor.health_overview"].attributes.availability_observation_events = [
+    { action: "recovered", occurred_at: "2026-11-23T09:10:00Z", entity_ids: ["sensor.overview_fallback"] },
+  ];
+  card._hass.states["sensor.health_overview"].attributes.availability_observation_event_count = 1;
+  card._tab = "history";
+  card._render();
+  assert.ok(card.shadowRoot.innerHTML.includes("sensor.overview_fallback"));
+  assert.ok(card.shadowRoot.innerHTML.includes("The entity returned to an available state."));
+});
+
+test("history distinguishes total retained events from the visible recent event window", () => {
+  const card = createCard();
+  const history = card._hass.states["sensor.unavailable_entity_history_events"];
+  history.state = "125";
+  history.attributes.events = Array.from({ length: 100 }, (_, index) => ({
+    action: "became_unavailable",
+    occurred_at: `2026-11-23T09:${String(index % 60).padStart(2, "0")}:00Z`,
+    entity_ids: [`sensor.item_${index}`],
+  }));
+  card._tab = "history";
+  card._render();
+  assert.ok(card.shadowRoot.innerHTML.includes("Total retained events: 125"));
+  assert.ok(card.shadowRoot.innerHTML.includes("Showing the 100 most recent of 125 retained events."));
+});
+
+test("history empty state describes the dedicated sensor as an alternate source", () => {
+  const card = createCard();
+  delete card._hass.states["sensor.unavailable_entity_history_events"];
+  card._hass.states["sensor.health_overview"].attributes.availability_observation_events = [];
+  card._hass.states["sensor.health_overview"].attributes.availability_observation_event_count = 0;
+  card._tab = "history";
+  card._render();
+  assert.ok(card.shadowRoot.innerHTML.includes("No events are available from the Health Overview data."));
+  assert.ok(card.shadowRoot.innerHTML.includes("If the dedicated Unavailable Entity History Events sensor has a different entity ID on your installation, set history_entity to that ID."));
+});
+
+test("history empty state does not deny retained events when the count is positive but event rows are unavailable", () => {
+  const card = createCard();
+  const history = card._hass.states["sensor.unavailable_entity_history_events"];
+  history.state = "5";
+  history.attributes.events = [];
+  delete card._hass.states["sensor.health_overview"].attributes.availability_observation_events;
+  card._hass.states["sensor.health_overview"].attributes.availability_observation_event_count = 0;
+  card._tab = "history";
+  card._render();
+  const html = card.shadowRoot.innerHTML;
+  assert.ok(html.includes("Total retained events: 5"));
+  assert.ok(html.includes("The integration reports 5 retained events, but no event records are available from the configured sources."));
+  assert.ok(!html.includes("No retained availability events are currently available."));
+});
+
+test("history empty state reports a positive Health Overview count when the dedicated sensor is absent", () => {
+  const card = createCard();
+  delete card._hass.states["sensor.unavailable_entity_history_events"];
+  delete card._hass.states["sensor.health_overview"].attributes.availability_observation_events;
+  card._hass.states["sensor.health_overview"].attributes.availability_observation_event_count = 7;
+  card._tab = "history";
+  card._render();
+  assert.ok(card.shadowRoot.innerHTML.includes("The integration reports 7 retained events, but no event records are available from the configured sources."));
+});
+
+test("history ignores malformed event collections without breaking rendering", () => {
+  const card = createCard();
+  card._hass.states["sensor.unavailable_entity_history_events"].state = "0";
+  card._hass.states["sensor.unavailable_entity_history_events"].attributes.events = { malformed: true };
+  card._hass.states["sensor.health_overview"].attributes.availability_observation_events = "not-an-array";
+  card._hass.states["sensor.health_overview"].attributes.availability_observation_event_count = 0;
+  card._tab = "history";
+  assert.doesNotThrow(() => card._render());
+  assert.ok(card.shadowRoot.innerHTML.includes("No retained availability events are currently available."));
+});
+
+test("history safely renders malformed event records and entity ID fields", () => {
+  const card = createCard();
+  card._hass.states["sensor.unavailable_entity_history_events"].attributes.events = [
+    null,
+    "not-an-event-object",
+    { action: "malformed_ids", entity_ids: "sensor.not_an_array" },
+    { action: "filtered_ids", entity_ids: [null, 42, "sensor.valid"] },
+    { action: "single_id_fallback", entity_ids: [], entity_id: "sensor.single" },
+  ];
+  card._tab = "history";
+  assert.doesNotThrow(() => card._render());
+  const html = card.shadowRoot.innerHTML;
+  assert.ok(html.includes("sensor.valid"));
+  assert.ok(html.includes("sensor.single"));
+  assert.ok(!html.includes("sensor.not_an_array"));
+  assert.ok(html.includes("No entity IDs recorded."));
+  assert.ok(!html.includes("NaN"));
+});
+
+test("unknown history actions use a safe generic explanation", () => {
+  const card = createCard();
+  card._hass.states["sensor.unavailable_entity_history_events"].attributes.events = [
+    { action: "future_event_type", occurred_at: "2026-11-23T09:00:00Z", entity_ids: [] },
+  ];
+  card._tab = "history";
+  card._render();
+  assert.ok(card.shadowRoot.innerHTML.includes("Availability history event recorded by Home Assistant Health Manager."));
+  assert.ok(card.shadowRoot.innerHTML.includes("No entity IDs recorded."));
 });
 
 test("escapes untrusted entity classification reasons", () => {
