@@ -1469,7 +1469,7 @@ test("unavailable view safely ignores malformed groups and entity lists", () => 
     "not-a-group",
     { group_id: "malformed", entity_ids: "sensor.not_an_array", evidence: "not-an-array" },
   ];
-  attributes.persistent_unavailable_entity_ids = [null, 42, "sensor.persistent"];
+  card._hass.states["sensor.unavailable_details"].attributes.persistent_unavailable_entity_ids = [null, 42, "sensor.persistent"];
   attributes.missing_tracked_entity_ids = [null, 42, "sensor.missing"];
   card._tab = "unavailable";
   assert.doesNotThrow(() => card._render());
@@ -1482,9 +1482,9 @@ test("unavailable view safely ignores malformed groups and entity lists", () => 
 test("integrations view safely ignores malformed attention and summary collections", () => {
   const card = createCard();
   const attributes = card._hass.states["sensor.health_overview"].attributes;
-  attributes.integration_inventory = { attention_domains: [null, "mqtt", { domain: "zha" }] };
-  attributes.failed_config_entry_domains = null;
-  attributes.config_entry_states = "not-a-mapping";
+  card._hass.states["sensor.integration_details"].attributes.integration_inventory = { attention_domains: [null, "mqtt", { domain: "zha" }] };
+  card._hass.states["sensor.integration_details"].attributes.failed_config_entry_domains = null;
+  card._hass.states["sensor.integration_details"].attributes.config_entry_states = "not-a-mapping";
   card._tab = "integrations";
   assert.doesNotThrow(() => card._render());
   const html = card.shadowRoot.innerHTML;
@@ -1497,7 +1497,7 @@ test("integrations view safely ignores malformed attention and summary collectio
 test("investigations view safely ignores malformed records and list fields", () => {
   const card = createCard();
   const attributes = card._hass.states["sensor.health_overview"].attributes;
-  attributes.unavailable_investigations = [
+  card._hass.states["sensor.investigation_details"].attributes.unavailable_investigations = [
     null,
     "not-a-record",
     { title: "Malformed lists", entity_ids: "sensor.not_an_array", evidence: "not-an-array" },
