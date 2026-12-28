@@ -367,6 +367,16 @@ test("history falls back to overview events when the dedicated sensor has an emp
   assert.ok(card.shadowRoot.innerHTML.includes("The entity returned to an available state."));
 });
 
+test("history empty state describes the dedicated sensor as an alternate source", () => {
+  const card = createCard();
+  delete card._hass.states["sensor.unavailable_entity_history_events"];
+  card._hass.states["sensor.health_overview"].attributes.availability_observation_events = [];
+  card._tab = "history";
+  card._render();
+  assert.ok(card.shadowRoot.innerHTML.includes("No events are available from the Health Overview data."));
+  assert.ok(card.shadowRoot.innerHTML.includes("Configure history_entity to use the dedicated Unavailable Entity History Events sensor as an alternate source."));
+});
+
 test("history ignores malformed event collections without breaking rendering", () => {
   const card = createCard();
   card._hass.states["sensor.unavailable_entity_history_events"].attributes.events = { malformed: true };
