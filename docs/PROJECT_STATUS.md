@@ -14,12 +14,12 @@ The shared project handbook is maintained in the integration repository:
 - [Agent rules](https://github.com/kraroed/home-assistant-health-manager/blob/main/AGENTS.md)
 
 ## Current baseline
-- Main HEAD observed 2026-12-27: `518078d05f508bfd091e2de52394844aa8c4fcc3` (beta.27 release preparation); main push CI run `47759869142` passed on this exact commit. Run `52230321746` was a push on `docs/project-handbook-links` at the same base commit, not a main-branch run.
-- Published release `0.1.0-beta.27` was published 2026-12-07 and its tag points to this same main commit.
-- User-confirmed installed version: `0.1.0-beta.27`.
-- Six views: Overview, Unavailable, Unknown, Integrations, Investigations, History.
-- Overview shows diagnostic report verification; History shows retained availability events.
-- User previously confirmed all six views render and the prior scroll bounce-to-top issue is fixed.
+- Main HEAD observed 2026-12-28: `1ffb3c03597022bcc3b67be4b64804d665d3f373` (Repair History feature merge and beta.28 release); post-merge push CI run `52336482617` and release-tag push CI run `52338073808` passed.
+- Published release `v0.1.0-beta.28` was published 2026-12-28 and points to `1ffb3c03597022bcc3b67be4b64804d665d3f373`.
+- User-confirmed installed version: `0.1.0-beta.28`.
+- Seven views: Overview, Unavailable, Unknown, Integrations, Investigations, History, Repair History.
+- Overview shows diagnostic report verification; History shows retained availability events; Repair History shows focused repair-prompt investigation records.
+- User previously confirmed the original six views render and the prior scroll bounce-to-top issue is fixed. On 2026-12-28 the user separately confirmed beta.28's Repair History tab renders and both current investigation records display with correct statuses; this is targeted validation, not a fresh re-test of every view.
 
 ## Active change
 PR #22: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/pull/22
@@ -76,3 +76,11 @@ CI checks JavaScript syntax, Node tests, HACS metadata JSON, and HACS plugin val
 ## Latest handbook CI result — 2026-12-28
 - The reconciliation commit `d33daa4d0e00cb2d1e36095fb578b8cee1bb6bf9` passed exact-head push run `52322530755` and pull_request run `52322540208`. JavaScript validation, Node tests, HACS metadata JSON, and HACS plugin validation succeeded.
 - PR #23 remains open and unmerged. Live Home Assistant validation and the separately approved merge dependencies remain outstanding.
+
+
+## Repair History beta.28 live validation — 2026-12-28
+- Card PR #24 added the Repair History tab, separate from the availability-event History view. Its default source is `sensor.repair_investigations`; the entity can be overridden with `repair_investigations_entity`.
+- PR #24 merged as `1ffb3c03597022bcc3b67be4b64804d665d3f373`. Published release: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/releases/tag/v0.1.0-beta.28.
+- Exact release-commit workflow run `52338073808` passed JavaScript syntax, Node tests, HACS metadata JSON, and HACS plugin validation.
+- User-confirmed live result: installed version `0.1.0-beta.28`; Repair History tab present; both records visible; statuses correct. The records are `integration_idaho_falls_snow` (`prompt_generated`) and `integration_home_assistant_health_manager` (`in_progress`).
+- This validates the current populated Repair History view in the user's dashboard. Empty/missing sensor handling, malformed records, long-list layout, and the separate availability History expandable interaction remain distinct tests. Card PR #22 remains open for the latter.
