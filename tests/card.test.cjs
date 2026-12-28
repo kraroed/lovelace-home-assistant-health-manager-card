@@ -367,6 +367,21 @@ test("history falls back to overview events when the dedicated sensor has an emp
   assert.ok(card.shadowRoot.innerHTML.includes("The entity returned to an available state."));
 });
 
+test("history distinguishes total retained events from the visible recent event window", () => {
+  const card = createCard();
+  const history = card._hass.states["sensor.unavailable_entity_history_events"];
+  history.state = "125";
+  history.attributes.events = Array.from({ length: 100 }, (_, index) => ({
+    action: "became_unavailable",
+    occurred_at: `2026-11-23T09:${String(index % 60).padStart(2, "0")}:00Z`,
+    entity_ids: [`sensor.item_${index}`],
+  }));
+  card._tab = "history";
+  card._render();
+  assert.ok(card.shadowRoot.innerHTML.includes("Total retained events: 125"));
+  assert.ok(card.shadowRoot.innerHTML.includes("Showing the 100 most recent of 125 retained events."));
+});
+
 test("history empty state describes the dedicated sensor as an alternate source", () => {
   const card = createCard();
   delete card._hass.states["sensor.unavailable_entity_history_events"];
