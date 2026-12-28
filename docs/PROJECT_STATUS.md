@@ -84,3 +84,9 @@ CI checks JavaScript syntax, Node tests, HACS metadata JSON, and HACS plugin val
 - Exact release-commit workflow run `52338073808` passed JavaScript syntax, Node tests, HACS metadata JSON, and HACS plugin validation.
 - User-confirmed live result: installed version `0.1.0-beta.28`; Repair History tab present; both records visible; statuses correct. The records are `integration_idaho_falls_snow` (`prompt_generated`) and `integration_home_assistant_health_manager` (`in_progress`).
 - This validates the current populated Repair History view in the user's dashboard. Empty/missing sensor handling, malformed records, long-list layout, and the separate availability History expandable interaction remain distinct tests. Card PR #22 remains open for the latter.
+
+
+## Documentation-branch exact-head CI and synchronization — 2026-12-28
+- Card documentation branch `docs/project-handbook-links` head: `899d70f093644c33ad9dfc55f3c2056781cec469`.
+- Exact-head push workflow run `52346174324` completed successfully. JavaScript syntax, Node tests, HACS metadata JSON, and HACS plugin validation all passed. No new pull_request-event run was returned for this exact head; the earlier PR-event pass applies to its earlier commit only.
+- Live GitHub reports card PR #23 open and not draft. Compared with current `main` at `1ffb3c03597022bcc3b67be4b64804d665d3f373`, the branch is one commit behind and diverged; PR metadata reports `mergeable_state: dirty`. Reconcile the beta.28 README change from merged card PR #24 with this branch and recheck mergeability before any merge request. PR #23 also retains its documented dependencies on integration PR #24 and card PR #22. Do not merge without explicit approval.
