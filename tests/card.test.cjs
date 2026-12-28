@@ -457,7 +457,7 @@ test("history empty state describes the dedicated sensor as an alternate source"
   card._tab = "history";
   card._render();
   assert.ok(card.shadowRoot.innerHTML.includes("No events are available from the Health Overview data."));
-  assert.ok(card.shadowRoot.innerHTML.includes("Configure history_entity to use the dedicated Unavailable Entity History Events sensor as an alternate source."));
+  assert.ok(card.shadowRoot.innerHTML.includes("If the dedicated Unavailable Entity History Events sensor has a different entity ID on your installation, set history_entity to that ID."));
 });
 
 test("history ignores malformed event collections without breaking rendering", () => {
