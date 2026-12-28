@@ -25,15 +25,15 @@ The shared project handbook is maintained in the integration repository:
 PR #22: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/pull/22
 
 - Branch: `fix/expand-availability-history-events`
-- Current head at this reconciliation: `5a45a014a91a5be085307b3ae0d4ecb77efda9ac`
+- Current head at this reconciliation: `c04f93edc9259e795cad10ab73252d0a5bc4b4ce`
 - Adds tap-to-expand event details, one expanded event at a time, explanations, recorded timestamps, and affected entity IDs.
 - Uses the integration's current `became_unavailable` event action in the test fixture. Explanations cover all six availability actions plus `investigation_started` and all five `investigation_status_*` actions (`needs_review`, `investigating`, `waiting`, `resolved`, and `expected`). The empty-state helper only asks users to change `history_entity` when the dedicated sensor has a different entity ID on their installation.
 - Falls back to paginated Health Overview availability events when the dedicated history sensor is absent or has an empty event list.
 - Normalizes malformed event records and entity ID fields to prevent invalid data from breaking rendering.
 - Preserves the expanded event by stable event identity when new events arrive and the card redraws.
 - Labels the count as total retained events and explains when the visible list contains only the most recent 100.
-- Tests cover all current action explanations, initially collapsed details markup, expansion/collapse state across redraws, shared one-at-a-time grouping, expansion-state identity across redraws, both fallback cases, malformed collections and records, invalid entity ID fields, unknown future actions, empty-state alternate-source guidance, total-count versus visible-window wording, and fallback reconstruction from the actual paginated `detail_page_availability_observation_events` sensor attributes.
-- Push run `52238335364` and pull_request run `52238340066` both passed on this exact head.
+- Tests cover all six availability actions and six user-investigation start/status actions, initially collapsed details markup, expansion/collapse state across redraws, shared one-at-a-time grouping, event identity across redraws, absent/empty sensor fallback, actual paginated detail-page sensor fallback, renamed-sensor guidance, malformed collections and records, invalid entity ID fields, unknown actions, neutral History heading, and total-count versus visible-window wording.
+- Push run `52239688736` and pull_request run `52239695675` both passed on this exact head.
 - PR remains open and unmerged. User approval is required before merge.
 - Live installation test has not yet occurred; the user must install a released version after merge/release approval and confirm actual phone behavior.
 
