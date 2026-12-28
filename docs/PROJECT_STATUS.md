@@ -1,6 +1,6 @@
 # Lovelace card project status
 
-**Last reconciled:** 2026-12-28. Recheck live GitHub before relying on this snapshot.
+**Last reconciled:** 2026-12-27 local date (GitHub Actions and commit timestamps are 2026-12-28 UTC). Recheck live GitHub before relying on this snapshot.
 
 ## Purpose and ownership
 This repository owns the phone-friendly Lovelace presentation for [Home Assistant Health Manager](https://github.com/kraroed/home-assistant-health-manager). The integration owns collection, event schemas, analysis, storage, and services. The card must not infer diagnostic facts that the integration has not supplied.
