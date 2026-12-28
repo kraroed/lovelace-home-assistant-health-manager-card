@@ -608,7 +608,7 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
       ? "Tap an event to view its details. A missing entity is not automatically treated as recovered."
       : historyState
         ? "No retained availability events are currently available. A missing entity is not automatically treated as recovered."
-        : "No events are available from the Health Overview data. Configure history_entity if you want to use the dedicated Unavailable Entity History Events sensor. A missing entity is not automatically treated as recovered.";
+        : "No events are available from the Health Overview data. Configure history_entity to use the dedicated Unavailable Entity History Events sensor as an alternate source. A missing entity is not automatically treated as recovered.";
     return `<div class="muted">Retained events: ${this._number(eventCount)}</div>` +
       this._section("Recent availability history", content, historyHint);
   }
