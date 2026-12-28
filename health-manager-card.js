@@ -580,6 +580,12 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
       entity_missing: "The entity was absent from the latest Home Assistant entity snapshot. This is not treated as recovery.",
       entity_returned: "The entity appeared again in the latest Home Assistant entity snapshot.",
       source_changed: "The entity's source integration or device association changed.",
+      investigation_started: "A user started tracking an unavailable-entity investigation.",
+      investigation_status_needs_review: "The user marked this investigation as needing review.",
+      investigation_status_investigating: "The user marked this investigation as in progress.",
+      investigation_status_waiting: "The user marked this investigation as waiting; a reminder is scheduled.",
+      investigation_status_resolved: "The user marked this investigation resolved for tracking; this does not verify that the underlying issue is fixed.",
+      investigation_status_expected: "The user marked this investigation as expected for tracking; it does not suppress or classify the entities.",
     };
     const content = this._list(events.slice().reverse(), event => {
       const record = event && typeof event === "object" && !Array.isArray(event) ? event : {};
