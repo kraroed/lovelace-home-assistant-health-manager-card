@@ -125,3 +125,14 @@ All four PRs in the approved sequence are merged. This section supersedes earlie
 - Published release remains `v0.1.0-beta.28`. No new release was created. Expandable History exists in main only and is not yet available in the user's installed beta.28.
 - User live-confirmed beta.28 Repair History only. Expandable History still needs a separately approved release and live phone validation.
 - Card post-merge push run `52350936105`: all eight validation steps completed successfully; final cleanup was in progress at last poll.
+
+
+## Final card merge-state reconciliation — 2026-12-28
+
+This section supersedes earlier entries that describe card PR #22, #23, or #25 as open.
+- Card main HEAD: `ff0984bb35f2ad2d7889f87cf55c318956f24d21`.
+- PR #22 expandable availability History merged as `0a9a847091f8f166c8a56471170050f07474c2cd`; synchronized head `ab6dd9a6927a4cb3538df8a834c0a717dfdd183e`; push `52350418693` and pull_request `52350428805` passed.
+- PR #23 card documentation merged as `2c6a7b38a1a44879ef5179e57b6ad4b4b84fd252`; synchronized head `0f403cb37b837a2cf6090a39c000d5f373b55ab2`; push `52350748579` and pull_request `52350756933` passed.
+- PR #25 final status reconciliation merged as `ff0984bb35f2ad2d7889f87cf55c318956f24d21`; head `bd6336ee7ed2c0c70ef99ab05c123de9a509c0df`; push `52351137458` passed and pull_request `52351169873` passed after a HACS-only retry. No manifest change was required.
+- Card main post-merge push run `52351582711` passed.
+- Published release remains `v0.1.0-beta.28`; no new release was published. The user has live-confirmed the beta.28 Repair History view only. Expandable availability History remains merged-but-unreleased and requires a separately approved release plus live phone validation.
