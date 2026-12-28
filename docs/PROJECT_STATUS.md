@@ -25,15 +25,15 @@ The shared project handbook is maintained in the integration repository:
 PR #22: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/pull/22
 
 - Branch: `fix/expand-availability-history-events`
-- Current head at this reconciliation: `f1ca70c71ffaf09660b76a58ebb350793f3e51bd`
+- Current head at this reconciliation: `c32999298107d8df1142eba781d603128480bc0f`
 - Adds tap-to-expand event details, one expanded event at a time, explanations, recorded timestamps, and affected entity IDs.
 - Uses the integration's current `became_unavailable` event action in the test fixture.
 - Falls back to paginated Health Overview availability events when the dedicated history sensor is absent or has an empty event list.
 - Normalizes malformed event records and entity ID fields to prevent invalid data from breaking rendering.
 - Preserves the expanded event by stable event identity when new events arrive and the card redraws.
 - Labels the count as total retained events and explains when the visible list contains only the most recent 100.
-- Tests cover all current action explanations, collapsed details markup and shared one-at-a-time grouping, expansion-state identity across redraws, both fallback cases, malformed collections and records, invalid entity ID fields, unknown future actions, empty-state alternate-source guidance, and total-count versus visible-window wording.
-- Push run `52236824273` and pull_request run `52236832161` both passed on this exact head.
+- Tests cover all current action explanations, collapsed details markup and shared one-at-a-time grouping, expansion-state identity across redraws, both fallback cases, malformed collections and records, invalid entity ID fields, unknown future actions, empty-state alternate-source guidance, total-count versus visible-window wording, and fallback reconstruction from the actual paginated `detail_page_availability_observation_events` sensor attributes.
+- Push run `52237098203` and pull_request run `52237104177` both passed on this exact head.
 - PR remains open and unmerged. User approval is required before merge.
 - Live installation test has not yet occurred; the user must install a released version after merge/release approval and confirm actual phone behavior.
 
