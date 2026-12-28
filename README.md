@@ -85,6 +85,7 @@ report_verification_entity: sensor.your_diagnostic_report_verification
 
 - The Health Overview sensor is the card's primary entity. The card also merges supported detail sensors and paginated detail-page entities for collections that do not fit safely in the overview attributes; report verification and retained History events have their own supporting data sources.
 - The History view prefers events from the configured Unavailable Entity History Events sensor when it contains events. If that sensor is absent or has an empty event list, the card falls back to the paginated `availability_observation_events` collection exposed through Health Overview detail data. If neither source contains a valid event array, the view shows an empty state.
+- The History list shows at most the 100 most recent events. The integration can retain up to 1,000 events locally, so the total retained-event count may be larger than the number of rows shown.
 - When `sensor.diagnostic_report_verification` is available, the Overview displays its verification status and report-file metadata. Recorder overflow is described as preserved only when the integration reports a verified archive; existing but corrupt, unreadable, or incomplete files are clearly distinguished from missing files.
 - If the report-verification sensor is unavailable, the card explicitly shows that verification is unavailable and does not infer preservation from a stored file path.
 - Grouping is an association lead based on available evidence, not confirmation of a shared root cause.
