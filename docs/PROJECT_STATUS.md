@@ -65,3 +65,9 @@ PR #23: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/p
 
 ## Validation
 CI checks JavaScript syntax, Node tests, HACS metadata JSON, and HACS plugin validation. Live Home Assistant testing is required for actual entity data, touch interaction, expansion behavior, scrolling, and responsive layout. Record exact commit, release, and user-observed result.
+
+
+## Exact-head continuation reconciliation — 2026-12-28
+- Rechecked this PR at exact head `991ab942f6089f399f9e4d74d9dcfd2344470add`: push run `52321853656` and pull_request run `52321867315` both completed successfully. This supersedes the older PR #23 head and CI references in the historical status section above.
+- PR #23 remains open, unmerged, not draft, and mergeable. The latest successful runs include JavaScript syntax, all 31 Node tests, HACS metadata JSON, and HACS plugin validation.
+- No live Home Assistant validation is implied. PR #22 History interaction still requires a released build and user phone test; PR #23 still depends on integration handbook PR #24 and card History PR #22 being merged first, each with separate explicit approval.
