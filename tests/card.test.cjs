@@ -52,8 +52,15 @@ class FakeShadowRoot {
           scrollLeft: 0,
         };
       });
-    this.details = [...value.matchAll(/<details(\s[^>]*)?>/g)]
-      .map((match) => ({ open: /\bopen(?:\s|$)/.test(match[1] || "") }));
+    this.details = [...value.matchAll(/<details\b([^>]*)>/g)]
+      .map((match) => {
+        const attributes = match[1] || "";
+        const detailsKey = attributes.match(/data-details-key="([^"]*)"/)?.[1];
+        return {
+          open: /\bopen(?:\s|$)/.test(attributes),
+          dataset: detailsKey ? { detailsKey } : {},
+        };
+      });
     this.entityInputs = [...value.matchAll(/<input type="checkbox" data-classification-entity="([^"]+)"([^>]*)>/g)]
       .map(match => {
         const element = new FakeElement({ classificationEntity: match[1] });
@@ -306,6 +313,31 @@ test("history event details are collapsed and share a one-at-a-time details grou
   assert.equal(details.length, 2);
   assert.equal((html.match(/<summary>/g) || []).length, 2);
   assert.doesNotMatch(html, /<details[^>]*\bopen(?:\s|>)/);
+});
+
+test("keeps an expanded history event attached to its identity when newer events arrive", () => {
+  const card = createCard();
+  const history = card._hass.states["sensor.unavailable_entity_history_events"];
+  history.attributes.events = [
+    { action: "became_unavailable", occurred_at: "2026-11-23T09:00:00Z", entity_ids: ["sensor.old"] },
+    { action: "recovered", occurred_at: "2026-11-23T09:10:00Z", entity_ids: ["sensor.middle"] },
+  ];
+  card._tab = "history";
+  card._render();
+  assert.equal(card.shadowRoot.details.length, 2);
+  card.shadowRoot.details[1].open = true;
+
+  history.attributes.events.push({
+    action: "source_changed",
+    occurred_at: "2026-11-23T09:20:00Z",
+    entity_ids: ["sensor.new"],
+  });
+  card._render();
+
+  assert.equal(card.shadowRoot.details.length, 3);
+  assert.equal(card.shadowRoot.details[0].open, false);
+  assert.equal(card.shadowRoot.details[1].open, false);
+  assert.equal(card.shadowRoot.details[2].open, true);
 });
 
 test("history falls back to overview events when the dedicated sensor is absent", () => {
