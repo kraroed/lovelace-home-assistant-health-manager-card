@@ -284,7 +284,7 @@ test("defaults to the Health Overview and history entities", () => {
   assert.match(card.shadowRoot.innerHTML, /ATTENTION/);
 });
 
-test("renders all six views from the integration attributes", () => {
+test("renders all seven views from the integration attributes", () => {
   const card = createCard();
   const views = [
     ["overview", "Active issues", "96%"],
