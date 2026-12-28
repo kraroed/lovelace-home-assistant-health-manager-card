@@ -226,6 +226,7 @@ function createCard() {
         state: "available",
         attributes: { platform_updates: { core: { state: "off" } } },
       },
+      "sensor.repair_investigations": { state: "2", attributes: { retained_limit: 50, status_counts: { prompt_generated: 1, in_progress: 1 }, investigations: [ { plan_id: "plan-a", title: "Investigate idaho_falls_snow", severity: "medium", status: "prompt_generated", generation_count: 1, prompt_path: "/config/health_manager/reports/a.md", prompt_verification: { status: "verified", exists: true, readable: true, path: "/config/health_manager/reports/a.md" } }, { plan_id: "plan-b", title: "Integration trend needs review", severity: "medium", status: "in_progress", generation_count: 2, prompt_verification: { status: "missing", exists: false, readable: false, error: "File not found" } } ] } },
       "sensor.unavailable_entity_history_events": {
         state: "2",
         attributes: {
@@ -241,6 +242,31 @@ function createCard() {
   return card;
 }
 
+
+test("renders focused repair-prompt history from its dedicated sensor", () => {
+  const card = createCard();
+  card._tab = "repair_history";
+  card._render();
+  const html = card.shadowRoot.innerHTML;
+  assert.match(html, /Focused repair-prompt history/);
+  assert.match(html, /Investigate idaho_falls_snow/);
+  assert.match(html, /prompt_generated/);
+  assert.match(html, /verified/);
+  assert.match(html, /\/config\/health_manager\/reports\/a\.md/);
+  assert.match(html, /Integration trend needs review/);
+  assert.match(html, /missing/);
+  assert.match(html, /File not found/);
+  assert.match(html, /Status is a user-managed tracking label/);
+});
+test("warns when the focused repair investigation sensor is missing", () => {
+  const card = createCard();
+  delete card._hass.states["sensor.repair_investigations"];
+  card._tab = "repair_history";
+  card._render();
+  assert.match(card.shadowRoot.innerHTML, /Repair investigation history is unavailable/);
+  assert.match(card.shadowRoot.innerHTML, /sensor\.repair_investigations/);
+});
+
 test("registers the custom card", () => {
   assert.equal(typeof CardClass, "function");
 });
@@ -249,10 +275,11 @@ test("defaults to the Health Overview and history entities", () => {
   const card = createCard();
   assert.equal(card._config.entity, "sensor.health_overview");
   assert.equal(card._config.history_entity, "sensor.unavailable_entity_history_events");
+  assert.equal(card._config.repair_investigations_entity, "sensor.repair_investigations");
   assert.match(card.shadowRoot.innerHTML, /ATTENTION/);
 });
 
-test("renders all six views from the integration attributes", () => {
+test("renders all seven views from the integration attributes", () => {
   const card = createCard();
   const views = [
     ["overview", "Active issues", "96%"],
@@ -260,6 +287,7 @@ test("renders all six views from the integration attributes", () => {
     ["unknown", "Saved classification counts", "setup in progress"],
     ["integrations", "Integration attention", "mqtt"],
     ["investigations", "Saved investigations", "investigating"],
+    ["repair_history", "Focused repair-prompt history", "idaho_falls_snow"],
     ["history", "Recent availability history", "entity unavailable"],
   ];
   for (const [tab, heading, expected] of views) {
