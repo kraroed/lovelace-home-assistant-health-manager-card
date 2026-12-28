@@ -98,3 +98,17 @@ CI checks JavaScript syntax, Node tests, HACS metadata JSON, and HACS plugin val
 - PR #22 remains open and unmerged. GitHub currently reports `mergeable: false`; compare against main shows the feature branch is one commit behind and diverged. Do not merge until mergeability is resolved and all checks are current.
 - User live validation of beta.28 confirms Repair History only; expandable availability History remains unvalidated in a released build.
 - Card documentation PR #23 branch `docs/project-handbook-links` was at `d4a05230b9b999294a6c9c091d2e7ad94081795c` before the status correction; the status-correction commit is `b7f64e720669bc2802e44c4736faddf916e1b00c`. Exact-head push run `52347965826` passed. No pull_request-event run was returned for that exact head. The branch is one commit behind and diverged from beta.28 `main`; GitHub reports PR #23 `mergeable: false`.
+
+
+## Latest merge reconciliation — 2026-12-28
+
+### Card History PR #22
+- PR #22 was synchronized with the beta.28 main baseline using a non-force two-parent merge commit, preserving the PR feature branch as the second parent and overlaying only its three changed files (`health-manager-card.js`, `tests/card.test.cjs`, and `hacs.json`). Synchronization commit: `ab6dd9a6927a4cb3538df8a834c0a717dfdd183e`.
+- Exact-head push run `52350418693` and pull_request run `52350428805` both passed all eight validation steps, including JavaScript syntax, all 63 Node tests, HACS metadata JSON, and HACS plugin validation.
+- PR #22 was squash-merged. Merge commit: `0a9a847091f8f166c8a56471170050f07474c2cd`. Main now contains the beta.28 Repair History view plus expandable availability History and the HACS `render_readme: true` manifest metadata.
+- No new release was published. The user's installed beta.28 still has its original availability History behavior. Expandable History requires a separately approved release and a live phone test.
+
+### Card documentation PR #23
+- PR #23 remains open at its prior head `efaee9e4dcf218a54db06061944e1de89a148014`; it is not yet synchronized with the new main head `0a9a847091f8f166c8a56471170050f07474c2cd`.
+- README has now been corrected to distinguish the published beta.28 behavior from PR #22's merged-but-unreleased History behavior. This documentation commit changes the PR head and requires fresh exact-head push and pull_request CI after the branch is synchronized.
+- PR #23 depends on the already merged integration handbook PR #24 and card History PR #22. After synchronizing it with current main, update its project status to record both dependencies as merged, run both workflows, and recheck mergeability before merge.
