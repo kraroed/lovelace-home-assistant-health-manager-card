@@ -112,3 +112,16 @@ CI checks JavaScript syntax, Node tests, HACS metadata JSON, and HACS plugin val
 - PR #23 remains open at its prior head `efaee9e4dcf218a54db06061944e1de89a148014`; it is not yet synchronized with the new main head `0a9a847091f8f166c8a56471170050f07474c2cd`.
 - README has now been corrected to distinguish the published beta.28 behavior from PR #22's merged-but-unreleased History behavior. This documentation commit changes the PR head and requires fresh exact-head push and pull_request CI after the branch is synchronized.
 - PR #23 depends on the already merged integration handbook PR #24 and card History PR #22. After synchronizing it with current main, update its project status to record both dependencies as merged, run both workflows, and recheck mergeability before merge.
+
+
+## Final merge state — 2026-12-28
+
+All four PRs in the approved sequence are merged. This section supersedes earlier entries in this status file that list PR #22 or PR #23 as open.
+
+- Card main HEAD: `2c6a7b38a1a44879ef5179e57b6ad4b4b84fd252`.
+- PR #22 expandable availability History: synchronized head `ab6dd9a6927a4cb3538df8a834c0a717dfdd183e`; push run `52350418693` and pull_request run `52350428805` passed; squash merge `0a9a847091f8f166c8a56471170050f07474c2cd`.
+- PR #23 card project documentation: synchronized head `0f403cb37b837a2cf6090a39c000d5f373b55ab2`; push run `52350748579` and pull_request run `52350756933` passed; squash merge `2c6a7b38a1a44879ef5179e57b6ad4b4b84fd252`.
+- Integration dependencies PR #26 and handbook PR #24 are also merged; see integration handbook main for their merge commits and exact-head checks.
+- Published release remains `v0.1.0-beta.28`. No new release was created. Expandable History exists in main only and is not yet available in the user's installed beta.28.
+- User live-confirmed beta.28 Repair History only. Expandable History still needs a separately approved release and live phone validation.
+- Card post-merge push run `52350936105`: all eight validation steps completed successfully; final cleanup was in progress at last poll.
