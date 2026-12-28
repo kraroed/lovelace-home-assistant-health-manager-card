@@ -354,6 +354,32 @@ test("history falls back to overview events when the dedicated sensor is absent"
   assert.ok(!card.shadowRoot.innerHTML.includes("Configure history_entity"));
 });
 
+test("history fallback reconstructs events from the actual paginated detail-page sensors", () => {
+  const card = createCard();
+  delete card._hass.states["sensor.unavailable_entity_history_events"];
+  card._hass.states["sensor.health_overview"].attributes.availability_observation_event_count = 1;
+  card._hass.states["sensor.detail_page_availability_observation_events_1"] = {
+    state: "1",
+    attributes: {
+      collection_key: "availability_observation_events",
+      record_kind: "list",
+      page: 1,
+      page_count: 1,
+      total_records: 1,
+      records: [{
+        action: "became_unavailable",
+        occurred_at: "2026-11-23T09:00:00Z",
+        entity_ids: ["sensor.paginated_fallback"],
+      }],
+    },
+  };
+  card._tab = "history";
+  card._render();
+  assert.ok(card.shadowRoot.innerHTML.includes("sensor.paginated_fallback"));
+  assert.ok(card.shadowRoot.innerHTML.includes("The entity changed to unavailable."));
+  assert.ok(!card.shadowRoot.innerHTML.includes("Configure history_entity"));
+});
+
 test("history falls back to overview events when the dedicated sensor has an empty array", () => {
   const card = createCard();
   card._hass.states["sensor.unavailable_entity_history_events"].attributes.events = [];
