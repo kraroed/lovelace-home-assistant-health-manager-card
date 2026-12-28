@@ -570,9 +570,11 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
           ? historyEvents
           : [];
     const events = rawEvents;
-    const eventCount = useHistoryEvents
-      ? historyState?.state ?? a.availability_observation_event_count
-      : a.availability_observation_event_count ?? historyState?.state;
+    const reportedEventCounts = [historyState?.state, a.availability_observation_event_count]
+      .filter(value => value !== undefined && value !== null && value !== "")
+      .map(Number)
+      .filter(Number.isFinite);
+    const eventCount = Math.max(events.length, ...reportedEventCounts);
     const explanations = {
       became_unavailable: "The entity changed to unavailable.",
       recovered: "The entity returned to an available state.",
