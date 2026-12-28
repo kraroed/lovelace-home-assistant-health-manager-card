@@ -14,7 +14,8 @@ The shared project handbook is maintained in the integration repository:
 - [Agent rules](https://github.com/kraroed/home-assistant-health-manager/blob/main/AGENTS.md)
 
 ## Current baseline
-- Main HEAD observed 2026-12-27: `518078d05f508bfd091e2de52394844aa8c4fcc3` (beta.27 release preparation).
+- Main HEAD observed 2026-12-27: `518078d05f508bfd091e2de52394844aa8c4fcc3` (beta.27 release preparation); main push CI run `52230321746` passed on this exact commit.
+- Published release `0.1.0-beta.27` was published 2026-12-07 and its tag points to this same main commit.
 - User-confirmed installed version: `0.1.0-beta.27`.
 - Six views: Overview, Unavailable, Unknown, Integrations, Investigations, History.
 - Overview shows diagnostic report verification; History shows retained availability events.
