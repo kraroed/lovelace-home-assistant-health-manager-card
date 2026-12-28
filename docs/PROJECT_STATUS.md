@@ -71,3 +71,8 @@ CI checks JavaScript syntax, Node tests, HACS metadata JSON, and HACS plugin val
 - Rechecked this PR at exact head `991ab942f6089f399f9e4d74d9dcfd2344470add`: push run `52321853656` and pull_request run `52321867315` both completed successfully. This supersedes the older PR #23 head and CI references in the historical status section above.
 - PR #23 remains open, unmerged, not draft, and mergeable. The latest successful runs include JavaScript syntax, all 31 Node tests, HACS metadata JSON, and HACS plugin validation.
 - No live Home Assistant validation is implied. PR #22 History interaction still requires a released build and user phone test; PR #23 still depends on integration handbook PR #24 and card History PR #22 being merged first, each with separate explicit approval.
+
+
+## Latest handbook CI result — 2026-12-28
+- The reconciliation commit `d33daa4d0e00cb2d1e36095fb578b8cee1bb6bf9` passed exact-head push run `52322530755` and pull_request run `52322540208`. JavaScript validation, Node tests, HACS metadata JSON, and HACS plugin validation succeeded.
+- PR #23 remains open and unmerged. Live Home Assistant validation and the separately approved merge dependencies remain outstanding.
