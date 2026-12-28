@@ -25,7 +25,7 @@ The shared project handbook is maintained in the integration repository:
 PR #22: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/pull/22
 
 - Branch: `fix/expand-availability-history-events`
-- Current head at this reconciliation: `2b9b11f285006f1f5ba3a5aa3ad12c8f1e0b6590`
+- Current head after beta.28 reconciliation: `9d79abe4589e8678960e229d913b052973a481b9`
 - Adds tap-to-expand event details, one expanded event at a time, explanations, recorded timestamps, and affected entity IDs.
 - Uses the integration's current `became_unavailable` event action in the test fixture. Explanations cover all six availability actions plus `investigation_started` and all five `investigation_status_*` actions (`needs_review`, `investigating`, `waiting`, `resolved`, and `expected`). The empty-state helper only asks users to change `history_entity` when the dedicated sensor has a different entity ID on their installation.
 - Falls back to paginated Health Overview availability events when the dedicated history sensor is absent or has an empty event list.
@@ -33,9 +33,9 @@ PR #22: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/p
 - Preserves the expanded event by stable event identity when new events arrive and the card redraws.
 - Labels the count as total retained events and explains when the visible list contains only the most recent 100.
 - Tests cover all six availability actions and six user-investigation start/status actions, initially collapsed details markup, expansion/collapse state across redraws, shared one-at-a-time grouping, event identity across redraws, absent/empty sensor fallback, actual paginated detail-page sensor fallback, renamed-sensor guidance, malformed collections and records, invalid entity ID fields, unknown actions, neutral History heading, total-count versus visible-window wording, positive retained-event counts with unavailable rows from either source, and temporary disagreement between the dedicated-sensor and Health Overview counts.
-- Push run `52243548129` and pull_request run `52243557420` both passed on this exact head. Each completed JavaScript syntax, Node tests, HACS metadata JSON, and HACS plugin validation.
+- The updated beta.28-reconciled head `9d79abe4589e8678960e229d913b052973a481b9` passed exact-head push run `52347670855`: JavaScript syntax, all 63 Node tests, HACS metadata JSON, and HACS plugin validation passed. No pull_request-event run was returned for this head at the latest check.
 - PR remains open and unmerged. User approval is required before merge.
-- Live installation test has not yet occurred; the user must install a released version after merge/release approval and confirm actual phone behavior.
+- The user confirmed the released beta.28 Repair History tab and both records in the live dashboard. This does not test PR #22's expandable availability History interaction. That interaction still requires a released build and a separate live phone check after explicit release approval.
 
 ## Documentation change
 PR #23: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/pull/23
@@ -44,7 +44,7 @@ PR #23: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/p
 - README distinguishes the Health Overview primary entity from supporting detail/page entities, documents the beta.27 fallback when the dedicated History sensor is unavailable, explicitly labels empty-array fallback and expandable event details as pending PR #22 behavior, and provides both HACS and Marketplace installation instructions.
 - PR #23 was reconciled at head `0753b4c88af0099ef77fb2c963c5941f2863acd0`. Exact-head pull_request run `52320587846` passed, including JavaScript syntax, all 31 Node tests, HACS metadata JSON, and HACS plugin validation. Exact-head push run `52320576277` failed only at HACS plugin validation: `<Validation images>` reported no README images; syntax, tests, and JSON checks passed. The released beta.27 README contains the preview image reference and the SVG asset exists at the beta.27 tag. HACS's current publishing documentation says `README.md` is only used for rendering when `render_readme: true` is set if no `info.md` exists. The PR branch therefore adds that explicit `hacs.json` setting; re-run both exact-head workflows to confirm. This is an HACS presentation metadata correction, not a card runtime change.
 - Because the README now documents PR #22's proposed empty-array fallback and expandable events as pending behavior, merge PR #22 before PR #23 if the README is to describe the merged feature. PR #23 also links to the integration handbook, so integration PR #24 must merge before PR #23. Integration PR #26 must merge before PR #24 because it fixes the source `detail_entities` reference to the entity ID documented by PR #24. PR #22 is independent of integration PRs #26/#24; preferred sequence is #26, #24, #22, #23. Each merge requires separate explicit approval.
-- The branch remains open and unmerged.
+- The branch remains open and unmerged. Current PR metadata reports `mergeable: false`; the branch is one commit behind and diverged from beta.28 `main`. Recheck mergeability after the current PR head and base are recalculated.
 
 ## Cross-repository contract audit (2026-12-28)
 - Confirmed the card's default history entity `sensor.unavailable_entity_history_events` matches the integration sensor's unique ID/name (`availability_observation_event_count` / `Unavailable Entity History Events`).
@@ -90,3 +90,11 @@ CI checks JavaScript syntax, Node tests, HACS metadata JSON, and HACS plugin val
 - Card documentation branch `docs/project-handbook-links` head: `899d70f093644c33ad9dfc55f3c2056781cec469`.
 - Exact-head push workflow run `52346174324` completed successfully. JavaScript syntax, Node tests, HACS metadata JSON, and HACS plugin validation all passed. No new pull_request-event run was returned for this exact head; the earlier PR-event pass applies to its earlier commit only.
 - Live GitHub reports card PR #23 open and not draft. Compared with current `main` at `1ffb3c03597022bcc3b67be4b64804d665d3f373`, the branch is one commit behind and diverged; PR metadata reports `mergeable_state: dirty`. Reconcile the beta.28 README change from merged card PR #24 with this branch and recheck mergeability before any merge request. PR #23 also retains its documented dependencies on integration PR #24 and card PR #22. Do not merge without explicit approval.
+
+
+## Latest PR #22 reconciliation and documentation-branch state — 2026-12-28
+- Card PR #22 now carries the beta.28 Repair History implementation and configuration alongside the expandable availability History changes. Its exact head is `9d79abe4589e8678960e229d913b052973a481b9`.
+- Push workflow run `52347670855` passed all steps, including JavaScript syntax, all 63 Node tests, HACS metadata JSON, and HACS plugin validation. No pull_request-event run was returned for this exact head at the latest check.
+- PR #22 remains open and unmerged. GitHub currently reports `mergeable: false`; compare against main shows the feature branch is one commit behind and diverged. Do not merge until mergeability is resolved and all checks are current.
+- User live validation of beta.28 confirms Repair History only; expandable availability History remains unvalidated in a released build.
+- Card documentation PR #23 branch `docs/project-handbook-links` is at `d4a05230b9b999294a6c9c091d2e7ad94081795c`. Exact-head push run `52346414733` passed. No pull_request-event run was returned for that exact head. The branch is one commit behind and diverged from beta.28 `main`; GitHub reports PR #23 `mergeable: false`.
