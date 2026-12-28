@@ -20,7 +20,16 @@ The card includes explicit entity-classification workflows in the **Unknown** vi
 - Home Assistant with Lovelace.
 - The Home Assistant Health Manager integration installed and configured.
 - The integration's Health Overview sensor available.
-- For bulk classification, use this card with the Home Assistant Health Manager integration. The card's bulk workflow depends on the integration's `entity_ids` service support; install compatible releases of both repositories. The integration's **0.1.0-beta.15** release includes the required classification helper fixes. This card's **0.1.0-beta.24** release adds search and filters to the Unknown entity list, including selection across filter changes and visible-match bulk selection. **0.1.0-beta.21** includes nested Unknown-list scrolling improvements, offscreen row rendering optimizations, and avoids redundant page-scroll restoration. **0.1.0-beta.17** previously added render deferral during active scrolling and scroll-listener cleanup.
+- Use compatible releases of the integration and card. As of **2026-12-27**, the latest published releases are integration **0.1.0-beta.18** and card **0.1.0-beta.27**. These are the current release references, not a claim that every older release is incompatible.
+- For bulk classification, the integration must provide the `entity_ids` service support used by the card. Integration **0.1.0-beta.15** includes the required classification helper fixes; later integration releases include that release's changes.
+
+### Relevant feature history
+
+The following versions identify when specific card capabilities were introduced. They are historical milestones, not separate installation requirements:
+
+- Card **0.1.0-beta.24** introduced Unknown-list search and filters, including selection across filter changes and visible-match bulk selection.
+- Card **0.1.0-beta.21** introduced nested Unknown-list scrolling improvements, offscreen row-rendering optimizations, and reduced redundant page-scroll restoration.
+- Card **0.1.0-beta.17** introduced render deferral during active scrolling and scroll-listener cleanup.
 
 ## Install with HACS
 
