@@ -300,6 +300,29 @@ test("renders current integration availability actions with explanations", () =>
   assert.ok(html.includes("source integration or device association changed"));
 });
 
+test("renders explanations for investigation start and every supported investigation status event", () => {
+  const card = createCard();
+  card._hass.states["sensor.unavailable_entity_history_events"].attributes.events = [
+    { action: "investigation_started", occurred_at: "2026-11-23T10:00:00Z", entity_ids: ["sensor.one"] },
+    { action: "investigation_status_needs_review", occurred_at: "2026-11-23T10:01:00Z", entity_ids: ["sensor.one"] },
+    { action: "investigation_status_investigating", occurred_at: "2026-11-23T10:02:00Z", entity_ids: ["sensor.one"] },
+    { action: "investigation_status_waiting", occurred_at: "2026-11-23T10:03:00Z", entity_ids: ["sensor.one"] },
+    { action: "investigation_status_resolved", occurred_at: "2026-11-23T10:04:00Z", entity_ids: ["sensor.one"] },
+    { action: "investigation_status_expected", occurred_at: "2026-11-23T10:05:00Z", entity_ids: ["sensor.one"] },
+  ];
+  card._tab = "history";
+  card._render();
+  const html = card.shadowRoot.innerHTML;
+  for (const explanation of [
+    "A user started tracking an unavailable-entity investigation.",
+    "The user marked this investigation as needing review.",
+    "The user marked this investigation as in progress.",
+    "The user marked this investigation as waiting; a reminder is scheduled.",
+    "The user marked this investigation resolved for tracking; this does not verify that the underlying issue is fixed.",
+    "The user marked this investigation as expected for tracking; it does not suppress or classify the entities.",
+  ]) assert.ok(html.includes(explanation), explanation);
+});
+
 test("history event details are collapsed and share a one-at-a-time details group", () => {
   const card = createCard();
   card._hass.states["sensor.unavailable_entity_history_events"].attributes.events = [
