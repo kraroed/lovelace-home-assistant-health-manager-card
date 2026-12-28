@@ -155,3 +155,11 @@ This section supersedes earlier historical PR-state entries above that list merg
 1. Keep the current beta.28 release as the installed/live baseline until a separate release decision.
 2. After explicit release approval and installation of a build containing PR #22, request a phone-based check of expansion/collapse, one-item-at-a-time behavior, action descriptions, and persistence after new events/redraw.
 3. Continue card contract and malformed/empty-state audits without treating automated tests as live rendering evidence.
+
+
+
+## Newly opened workflow-maintenance follow-up — 2026-12-28
+- Card PR #28: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/pull/28 upgrades actions/checkout v4→v7 and actions/setup-node v4→v7 so the GitHub workflow uses Node 24-compatible action runtimes. The card's project test runtime remains Node 20; only the action runtime changes.
+- PR #28 exact-head push run 52354107017 and pull_request run 52354132359 both passed on head 15ef8c8d1a091abae414e9b15d9b695a9dbc1ce3.
+- PR #28 remains open pending user merge approval. No card runtime code or release changes are included.
+- Card status reconciliation PR #27 is the documentation update containing this note; recheck its latest exact-head CI and mergeability after this update.
