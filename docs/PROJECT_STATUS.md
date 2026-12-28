@@ -41,7 +41,7 @@ PR #23: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/p
 
 - Adds the card project status and development workflow documents and links to the shared integration handbook.
 - README distinguishes the Health Overview primary entity from supporting detail/page entities, documents History fallback in both the Notes section and six-view summary, and provides both HACS and Marketplace installation instructions.
-- README commit `4798e2485845fb65bd5bd64353ae65e2c62f5a8b` was validated by push run `52235436334` and pull_request run `52235441636`; both passed. At this reconciliation, PR #23 status-document head was `78ac55b9da16732cc7eb8fd2a68df691ebadb5bf`, with push run `52235598645` and pull_request run `52235604029` in progress. This status update creates a subsequent head; recheck live CI before merge.
+- README commit `4798e2485845fb65bd5bd64353ae65e2c62f5a8b` was validated by push run `52235436334` and pull_request run `52235441636`; both passed. Subsequent documentation/status commits are part of this same PR; always check the live PR head and its exact workflow runs before merge.
 - The branch remains open and unmerged.
 
 ## Required integration contract
