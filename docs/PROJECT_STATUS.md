@@ -46,6 +46,13 @@ PR #23: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/p
 - Because the README now documents PR #22's proposed empty-array fallback and expandable events as pending behavior, merge PR #22 before PR #23 if the README is to describe the merged feature. PR #23 also links to the integration handbook, so integration PR #24 must merge before PR #23. Integration PR #26 must merge before PR #24 because it fixes the source `detail_entities` reference to the entity ID documented by PR #24. PR #22 is independent of integration PRs #26/#24; preferred sequence is #26, #24, #22, #23. Each merge requires separate explicit approval.
 - The branch remains open and unmerged.
 
+## Cross-repository contract audit (2026-12-28)
+- Confirmed the card's default history entity `sensor.unavailable_entity_history_events` matches the integration sensor's unique ID/name (`availability_observation_event_count` / `Unavailable Entity History Events`).
+- Confirmed the integration observer emits all six availability actions handled by the card: `became_unavailable`, `recovered`, `availability_changed_to_unknown`, `entity_missing`, `entity_returned`, and `source_changed`.
+- Confirmed the coordinator emits `investigation_started` and `investigation_status_<status>` for all five supported user-managed statuses; the card explanations and PR #22 tests cover those actions.
+- Confirmed the integration exposes the recent 100-event sensor attribute and a paginated `availability_observation_events` detail collection, matching the card's dedicated-sensor and paginated fallback paths.
+- No event-action or history-entity naming mismatch was found in this audit. Actual phone interaction remains a live validation gate.
+
 ## Required integration contract
 - Default history entity: `sensor.unavailable_entity_history_events`.
 - Events are supplied through the history sensor's `events` attribute (or the supported consolidated availability-observation event attribute).
