@@ -1,6 +1,6 @@
 # Lovelace card project status
 
-**Last reconciled:** 2026-12-28. Recheck live GitHub before relying on this snapshot. Recheck live GitHub before relying on this snapshot.
+**Last reconciled:** 2026-12-28. Recheck live GitHub before relying on this snapshot.
 
 ## Purpose and ownership
 This repository owns the phone-friendly Lovelace presentation for [Home Assistant Health Manager](https://github.com/kraroed/home-assistant-health-manager). The integration owns collection, event schemas, analysis, storage, and services. The card must not infer diagnostic facts that the integration has not supplied.
@@ -40,9 +40,9 @@ PR #22: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/p
 ## Documentation change
 PR #23: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/pull/23
 
-- Adds the card project status and development workflow documents and links to the shared integration handbook.
+- Adds the card project status and development workflow documents and links to the shared integration handbook. Also explicitly sets `render_readme: true` in `hacs.json`, because the repository has no `info.md` and HACS requires this setting to render README content and its preview image.
 - README distinguishes the Health Overview primary entity from supporting detail/page entities, documents the beta.27 fallback when the dedicated History sensor is unavailable, explicitly labels empty-array fallback and expandable event details as pending PR #22 behavior, and provides both HACS and Marketplace installation instructions.
-- PR #23 current head: `a21472250be001fd2a1fd00e79e2954818745de4`; exact-head push run `52243410111` and pull_request run `52243416023` both passed. Both workflows validate JavaScript syntax, Node tests, HACS metadata JSON, and HACS plugin validation. The earlier README commits and the pending-feature distinctions remain documented in the PR history.
+- PR #23 was reconciled at head `0753b4c88af0099ef77fb2c963c5941f2863acd0`. Exact-head pull_request run `52320587846` passed, including JavaScript syntax, all 31 Node tests, HACS metadata JSON, and HACS plugin validation. Exact-head push run `52320576277` failed only at HACS plugin validation: `<Validation images>` reported no README images; syntax, tests, and JSON checks passed. The released beta.27 README contains the preview image reference and the SVG asset exists at the beta.27 tag. HACS's current publishing documentation says `README.md` is only used for rendering when `render_readme: true` is set if no `info.md` exists. The PR branch therefore adds that explicit `hacs.json` setting; re-run both exact-head workflows to confirm. This is an HACS presentation metadata correction, not a card runtime change.
 - Because the README now documents PR #22's proposed empty-array fallback and expandable events as pending behavior, merge PR #22 before PR #23 if the README is to describe the merged feature. PR #23 also links to the integration handbook, so integration PR #24 must merge before PR #23. Integration PR #26 must merge before PR #24 because it fixes the source `detail_entities` reference to the entity ID documented by PR #24. PR #22 is independent of integration PRs #26/#24; preferred sequence is #26, #24, #22, #23. Each merge requires separate explicit approval.
 - The branch remains open and unmerged.
 
