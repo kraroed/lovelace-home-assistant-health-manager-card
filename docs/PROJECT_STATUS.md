@@ -125,3 +125,15 @@ All four PRs in the approved sequence are merged. This section supersedes earlie
 - Published release remains `v0.1.0-beta.28`. No new release was created. Expandable History exists in main only and is not yet available in the user's installed beta.28.
 - User live-confirmed beta.28 Repair History only. Expandable History still needs a separately approved release and live phone validation.
 - Card post-merge push run `52350936105`: all eight validation steps completed successfully; final cleanup was in progress at last poll.
+
+
+## Cross-repository merge update — 2026-12-28
+
+The integration repository completed the remaining approved merge sequence after the card PR #22 and #23 merges:
+- Integration PR #28 (availability-history event-list/storage retention limits) merged as `2da4fad88214ef27cba3ded306dd369c5becd494`; exact-head push run `52245070267` and pull_request run `52245073049` passed.
+- Integration PR #29 (safe single-entity classification updates, preserving create-only bulk behavior) merged as `38c0942622ae128373990135f94480b385c48858`; synchronized head `900366e71bced9ec56aef8789bea2e242e0718ad`, exact-head push `52351534378` and pull_request `52351543083` passed.
+- Integration PR #27 (bulk classification service description) merged as `3697c2912bae631719c0fa7be87b3f6caef2bb9f`; synchronized head `bac9c7d83e7f2fa36a692342446c2845dfe3e817`, exact-head push `52351777667` and pull_request `52351785417` passed.
+- Integration PR #25 (release-tag/manifest version validation) merged as `393e97fabe80de80ba7c87d225ab8fcca049eb50`; synchronized head `d60eebd44602b223f5a5cb24ab02de7920ff1c24`, exact-head push `52351965479` and pull_request `52351972728` passed. The tag-specific check correctly skips on branch/pull-request events and runs only for pushed version tags.
+- Latest integration main after these merges: `393e97fabe80de80ba7c87d225ab8fcca049eb50`.
+
+No Home Assistant configuration/runtime changes or new releases were made. The card's expandable History changes remain merged to source but unreleased; published card release remains `v0.1.0-beta.28`.
