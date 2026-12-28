@@ -105,7 +105,11 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
       };
     });
     const detailsOpen = [...this.shadowRoot.querySelectorAll("details")].map(
-      (element) => Boolean(element.open)
+      (element, index) => ({
+        key: element.dataset?.detailsKey || null,
+        index,
+        open: Boolean(element.open),
+      })
     );
     const activeElement = this.shadowRoot.activeElement;
     const searchFocused = activeElement?.matches?.("[data-classification-search]") === true;
@@ -133,9 +137,18 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
         element.scrollLeft = position.left;
       }
     });
+    const openByKey = new Map(
+      snapshot.detailsOpen.filter(item => item.key).map(item => [item.key, item.open])
+    );
+    const openByIndex = new Map(
+      snapshot.detailsOpen.filter(item => !item.key).map(item => [item.index, item.open])
+    );
     this.shadowRoot.querySelectorAll("details").forEach((element, index) => {
-      if (index < snapshot.detailsOpen.length) {
-        element.open = snapshot.detailsOpen[index];
+      const key = element.dataset?.detailsKey;
+      if (key && openByKey.has(key)) {
+        element.open = openByKey.get(key);
+      } else if (!key && openByIndex.has(index)) {
+        element.open = openByIndex.get(index);
       }
     });
     if (snapshot.searchFocused) {
@@ -579,7 +592,8 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
         ids.push(record.entity_id);
       }
       const timestamp = record.occurred_at || record.timestamp;
-      return `<details class="record history-event" name="availability-history">
+      const detailsKey = JSON.stringify([action, timestamp || "", ids]);
+      return `<details class="record history-event" name="availability-history" data-details-key="${this._esc(detailsKey)}">
         <summary><div class="record-heading"><strong>${this._esc(label)}</strong><span class="muted">${this._date(timestamp)}</span></div></summary>
         <div class="history-event-details">
           <p>${this._esc(explanations[action] || "Availability history event recorded by Home Assistant Health Manager.")}</p>
