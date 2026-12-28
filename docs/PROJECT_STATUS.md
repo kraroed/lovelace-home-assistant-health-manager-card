@@ -136,3 +136,30 @@ This section supersedes earlier entries that describe card PR #22, #23, or #25 a
 - PR #25 final status reconciliation merged as `ff0984bb35f2ad2d7889f87cf55c318956f24d21`; head `bd6336ee7ed2c0c70ef99ab05c123de9a509c0df`; push `52351137458` passed and pull_request `52351169873` passed after a HACS-only retry. No manifest change was required.
 - Card main post-merge push run `52351582711` passed.
 - Published release remains `v0.1.0-beta.28`; no new release was published. The user has live-confirmed the beta.28 Repair History view only. Expandable availability History remains merged-but-unreleased and requires a separately approved release plus live phone validation.
+
+## Authoritative post-merge reconciliation — 2026-12-28
+
+This section supersedes earlier historical PR-state entries above that list merged changes as open or awaiting approval.
+
+- Card main HEAD: c87c9cf96ed222d305b6dc0b357dc2aae5226d05 (PR #26 merge).
+- All previously open card PRs are merged; live GitHub reports zero open PRs.
+- Main push workflow run 52352271147 completed successfully on this exact HEAD. JavaScript syntax, all 63 Node tests, HACS metadata JSON, and HACS plugin validation passed. The earlier generic HACS manifest failure did not reproduce on the completed run; no manifest alteration or validation bypass was required.
+- Integration main HEAD: 630fda813414bf1906730dcc25cd4689c08c7389; its exact main push run 52352724878 passed Python syntax/unit tests, hassfest, and HACS validation.
+- Card PR #22 expandable availability History merged as 0a9a847091f8f166c8a56471170050f07474c2cd; PR #23 documentation merged as 2c6a7b38a1a44879ef5179e57b6ad4b4b84fd252; PR #24 Repair History merged as 1ffb3c03597022bcc3b67be4b64804d665d3f373; PR #25 status reconciliation merged as ff0984bb35f2ad2d7889f87cf55c318956f24d21; PR #26 final reconciliation merged as this current main HEAD.
+- Published card release remains v0.1.0-beta.28; integration release remains 0.1.0-beta.18. No new release was published.
+- User-confirmed beta.28 live behavior: Repair History tab present, both current focused-investigation records visible, statuses correct. This does not validate expandable availability History.
+- Expandable availability History is in main source but not in beta.28. Separate release approval and live phone validation remain required.
+- No Home Assistant configuration/runtime changes were made.
+
+### Next card validation
+1. Keep the current beta.28 release as the installed/live baseline until a separate release decision.
+2. After explicit release approval and installation of a build containing PR #22, request a phone-based check of expansion/collapse, one-item-at-a-time behavior, action descriptions, and persistence after new events/redraw.
+3. Continue card contract and malformed/empty-state audits without treating automated tests as live rendering evidence.
+
+
+
+## Newly opened workflow-maintenance follow-up — 2026-12-28
+- Card PR #28: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/pull/28 upgrades actions/checkout v4→v7 and actions/setup-node v4→v7 so the GitHub workflow uses Node 24-compatible action runtimes. The card's project test runtime remains Node 20; only the action runtime changes.
+- PR #28 exact-head push run 52354107017 and pull_request run 52354132359 both passed on head 15ef8c8d1a091abae414e9b15d9b695a9dbc1ce3.
+- PR #28 remains open pending user merge approval. No card runtime code or release changes are included.
+- Card status reconciliation PR #27 is the documentation update containing this note; recheck its latest exact-head CI and mergeability after this update.
