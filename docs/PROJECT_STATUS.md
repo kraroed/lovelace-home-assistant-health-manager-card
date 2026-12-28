@@ -52,6 +52,8 @@ PR #23: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/p
 - Confirmed the coordinator emits `investigation_started` and `investigation_status_<status>` for all five supported user-managed statuses; the card explanations and PR #22 tests cover those actions.
 - Confirmed the integration exposes the recent 100-event sensor attribute and a paginated `availability_observation_events` detail collection, matching the card's dedicated-sensor and paginated fallback paths.
 - No event-action or history-entity naming mismatch was found in this audit. Actual phone interaction remains a live validation gate.
+- Confirmed the report-verification sensor contract: the integration exposes status as the sensor state and `exists`, `readable`, `size_bytes`, `modified_at`, `path`, and error/member metadata as attributes; the card reads those same fields. The Health Overview `detail_entities` list had used the incorrect `sensor.report_verification` ID; integration PR #26 corrects it to `sensor.diagnostic_report_verification` and adds a regression test. The card's explicit default `report_verification_entity` already uses the correct ID.
+- Confirmed dynamic detail-page entity IDs use the `detail_page_<collection>_<page>` object-ID pattern and publish `collection_key`, `record_kind`, `page`, `page_count`, `total_records`, and `records`; the card filters and reconstructs those records by collection and numeric page order.
 
 ## Required integration contract
 - Default history entity: `sensor.unavailable_entity_history_events`.
