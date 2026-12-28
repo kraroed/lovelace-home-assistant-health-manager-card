@@ -76,3 +76,12 @@ report_verification_entity: sensor.your_diagnostic_report_verification
 ## Development
 
 The card is a dependency-free custom element in `health-manager-card.js`. No build step is required.
+
+
+## Project documentation
+
+This card is developed as part of the Home Assistant Health Manager project. See the shared [project handbook](https://github.com/kraroed/home-assistant-health-manager/blob/main/PROJECT_SCOPE.md) for overall scope and roadmap.
+
+- [Card project status and integration contract](docs/PROJECT_STATUS.md)
+- [Card development and validation workflow](docs/DEVELOPMENT.md)
+- [Shared task checklist](https://github.com/kraroed/home-assistant-health-manager/blob/main/TASK_CHECKLIST.md)
