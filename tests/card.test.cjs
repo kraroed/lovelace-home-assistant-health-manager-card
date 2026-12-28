@@ -396,9 +396,9 @@ test("history falls back to overview events when the dedicated sensor is absent"
   assert.ok(!card.shadowRoot.innerHTML.includes("Configure history_entity"));
 });
 
-test("history fallback reconstructs events from the actual paginated detail-page sensors", () => {
+test("history fallback reconstructs paginated detail-page events when the dedicated sensor is empty", () => {
   const card = createCard();
-  delete card._hass.states["sensor.unavailable_entity_history_events"];
+  card._hass.states["sensor.unavailable_entity_history_events"].attributes.events = [];
   card._hass.states["sensor.health_overview"].attributes.availability_observation_event_count = 1;
   card._hass.states["sensor.detail_page_availability_observation_events_1"] = {
     state: "1",
