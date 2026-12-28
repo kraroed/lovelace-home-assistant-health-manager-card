@@ -41,8 +41,9 @@ PR #22: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/p
 PR #23: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/pull/23
 
 - Adds the card project status and development workflow documents and links to the shared integration handbook.
-- README distinguishes the Health Overview primary entity from supporting detail/page entities, documents History fallback in both the Notes section and six-view summary, and provides both HACS and Marketplace installation instructions.
+- README distinguishes the Health Overview primary entity from supporting detail/page entities, documents the beta.27 fallback when the dedicated History sensor is unavailable, explicitly labels empty-array fallback and expandable event details as pending PR #22 behavior, and provides both HACS and Marketplace installation instructions.
 - README commit `c60c82439521e8188fb2013c6ba9a203e507d089` was validated by push run `52236836405` and pull_request run `52236844104`; both passed. The README now explains that up to 100 recent events are displayed while the integration retains up to 1,000 locally. PR #23 head before this status refresh was `d3858efa8077cd9ba891b717f6ad07eef3ee400a`; push run `52237349694` and pull_request run `52237356020` both passed. This status update creates a new PR #23 head; recheck its exact-head CI before merge.
+- Because the README now documents PR #22's proposed empty-array fallback and expandable events as pending behavior, merge PR #22 before PR #23 if the README is to describe the merged feature. PR #23 also links to the integration handbook, so integration PR #24 must merge before PR #23. The resulting order is integration #24, card #22, then card #23, subject to separate explicit approval for each.
 - The branch remains open and unmerged.
 
 ## Required integration contract
