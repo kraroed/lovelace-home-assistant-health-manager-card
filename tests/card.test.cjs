@@ -267,7 +267,7 @@ test("renders all six views from the integration attributes", () => {
     ["unknown", "Saved classification counts", "setup in progress"],
     ["integrations", "Integration attention", "mqtt"],
     ["investigations", "Saved investigations", "investigating"],
-    ["history", "Recent availability history", "became unavailable"],
+    ["history", "Recent history", "became unavailable"],
   ];
   for (const [tab, heading, expected] of views) {
     card._tab = tab;
