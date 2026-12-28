@@ -569,10 +569,16 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
       source_changed: "The entity's source integration or device association changed.",
     };
     const content = this._list(events.slice().reverse(), event => {
-      const action = String(event.action || event.event_type || "Event");
+      const record = event && typeof event === "object" && !Array.isArray(event) ? event : {};
+      const action = String(record.action || record.event_type || "Event");
       const label = action.replaceAll("_", " ");
-      const ids = event.entity_ids || (event.entity_id ? [event.entity_id] : []);
-      const timestamp = event.occurred_at || event.timestamp;
+      const ids = Array.isArray(record.entity_ids)
+        ? record.entity_ids.filter(id => typeof id === "string" && id.trim())
+        : [];
+      if (!ids.length && typeof record.entity_id === "string" && record.entity_id.trim()) {
+        ids.push(record.entity_id);
+      }
+      const timestamp = record.occurred_at || record.timestamp;
       return `<details class="record history-event" name="availability-history">
         <summary><div class="record-heading"><strong>${this._esc(label)}</strong><span class="muted">${this._date(timestamp)}</span></div></summary>
         <div class="history-event-details">
@@ -580,7 +586,7 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
           <div class="muted">Recorded: ${this._esc(timestamp || "—")}</div>
           <div class="muted">Affected entities (${this._number(ids.length)})</div>
           <div class="entity-list">${ids.length ? ids.map(id => `<code>${this._esc(id)}</code>`).join("") : '<span class="muted">No entity IDs recorded.</span>'}</div>
-          ${event.note ? `<p>${this._esc(event.note)}</p>` : ""}
+          ${record.note ? `<p>${this._esc(record.note)}</p>` : ""}
         </div>
       </details>`;
     });
