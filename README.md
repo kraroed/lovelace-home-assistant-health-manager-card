@@ -31,13 +31,23 @@ The following versions identify when specific card capabilities were introduced.
 - Card **0.1.0-beta.21** introduced nested Unknown-list scrolling improvements, offscreen row-rendering optimizations, and reduced redundant page-scroll restoration.
 - Card **0.1.0-beta.17** introduced render deferral during active scrolling and scroll-listener cleanup.
 
-## Install with HACS
+## Install with HACS or Home Assistant Marketplace
+
+### HACS
 
 1. Open **HACS → ⋮ → Custom repositories**.
 2. Add `kraroed/lovelace-home-assistant-health-manager-card`.
 3. Choose **Dashboard** as the category.
 4. Install **Home Assistant Health Manager Card**.
 5. Refresh the browser after installation.
+
+### Home Assistant Marketplace
+
+1. Open **Settings → Marketplace → Add from link**.
+2. Enter `https://github.com/kraroed/lovelace-home-assistant-health-manager-card`.
+3. Choose **Dashboard** if the Marketplace asks for a repository type.
+4. Enable **Pre-release** when installing a beta.
+5. Install the card and refresh the browser.
 
 ## Add the card
 
