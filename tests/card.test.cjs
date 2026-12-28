@@ -1459,3 +1459,67 @@ test("normalizes detailed platform update objects and preserves missing detectio
   assert.match(card.shadowRoot.innerHTML, /<strong>supervisor<\/strong><span>update available<\/span>/);
   assert.match(card.shadowRoot.innerHTML, /<strong>operating system<\/strong><span>not detected<\/span>/);
 });
+
+
+test("unavailable view safely ignores malformed groups and entity lists", () => {
+  const card = createCard();
+  const attributes = card._hass.states["sensor.health_overview"].attributes;
+  attributes.unavailable_investigation_groups = [
+    null,
+    "not-a-group",
+    { group_id: "malformed", entity_ids: "sensor.not_an_array", evidence: "not-an-array" },
+  ];
+  card._hass.states["sensor.unavailable_details"].attributes.persistent_unavailable_entity_ids = [null, 42, "sensor.persistent"];
+  attributes.missing_tracked_entity_ids = [null, 42, "sensor.missing"];
+  card._tab = "unavailable";
+  assert.doesNotThrow(() => card._render());
+  const html = card.shadowRoot.innerHTML;
+  assert.ok(html.includes("sensor.persistent"));
+  assert.ok(html.includes("sensor.missing"));
+  assert.ok(!html.includes("sensor.not_an_array"));
+});
+
+test("integrations view safely ignores malformed attention and summary collections", () => {
+  const card = createCard();
+  const attributes = card._hass.states["sensor.health_overview"].attributes;
+  card._hass.states["sensor.integration_details"].attributes.integration_inventory = { attention_domains: [null, "mqtt", { domain: "zha" }] };
+  card._hass.states["sensor.integration_details"].attributes.failed_config_entry_domains = null;
+  card._hass.states["sensor.integration_details"].attributes.config_entry_states = "not-a-mapping";
+  card._tab = "integrations";
+  assert.doesNotThrow(() => card._render());
+  const html = card.shadowRoot.innerHTML;
+  assert.ok(html.includes("mqtt"));
+  assert.ok(html.includes("zha"));
+  assert.ok(html.includes("No failed integration domains reported."));
+  assert.ok(html.includes("No integration state details available."));
+});
+
+test("investigations view safely ignores malformed records and list fields", () => {
+  const card = createCard();
+  const attributes = card._hass.states["sensor.health_overview"].attributes;
+  card._hass.states["sensor.investigation_details"].attributes.unavailable_investigations = [
+    null,
+    "not-a-record",
+    { title: "Malformed lists", entity_ids: "sensor.not_an_array", evidence: "not-an-array" },
+  ];
+  attributes.unavailable_investigation_status_counts = [];
+  card._tab = "investigations";
+  assert.doesNotThrow(() => card._render());
+  assert.ok(card.shadowRoot.innerHTML.includes("Malformed lists"));
+  assert.ok(!card.shadowRoot.innerHTML.includes("sensor.not_an_array"));
+});
+
+test("Repair History safely ignores malformed investigation records and status counts", () => {
+  const card = createCard();
+  const state = card._hass.states["sensor.repair_investigations"];
+  state.attributes.investigations = [
+    null,
+    "not-a-record",
+    { title: "Valid retained record", status: "in_progress", generation_count: 1 },
+  ];
+  state.attributes.status_counts = [];
+  card._tab = "repair_history";
+  assert.doesNotThrow(() => card._render());
+  assert.ok(card.shadowRoot.innerHTML.includes("Valid retained record"));
+  assert.ok(!card.shadowRoot.innerHTML.includes("not-a-record"));
+});

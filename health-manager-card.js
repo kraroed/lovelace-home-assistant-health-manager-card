@@ -326,15 +326,21 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
   }
 
   _unavailable(a) {
-    const groups = a.unavailable_investigation_groups || [];
-    const missing = a.missing_tracked_entity_ids || [];
-    const persistent = a.persistent_unavailable_entity_ids || [];
+    const groups = Array.isArray(a.unavailable_investigation_groups)
+      ? a.unavailable_investigation_groups.filter(group => group && typeof group === "object" && !Array.isArray(group))
+      : [];
+    const missing = Array.isArray(a.missing_tracked_entity_ids)
+      ? a.missing_tracked_entity_ids.filter(id => typeof id === "string")
+      : [];
+    const persistent = Array.isArray(a.persistent_unavailable_entity_ids)
+      ? a.persistent_unavailable_entity_ids.filter(id => typeof id === "string")
+      : [];
     const groupHtml = this._list(groups, (group) => `
       <article class="record">
         <div class="record-heading"><strong>${this._esc(group.title || group.group_id || "Unavailable group")}</strong><span class="pill">${this._esc(group.confidence || "unassessed")}</span></div>
-        <div class="muted">${this._esc(group.group_type || "group")} · ${this._number(group.entity_ids?.length)} entities · ${this._number(group.duration_minutes)} min</div>
-        <div class="entity-list">${(group.entity_ids || []).map(id => `<code>${this._esc(id)}</code>`).join("")}</div>
-        ${group.evidence?.length ? `<details><summary>Association evidence</summary><ul>${group.evidence.map(e => `<li>${this._esc(typeof e === "string" ? e : JSON.stringify(e))}</li>`).join("")}</ul></details>` : ""}
+        <div class="muted">${this._esc(group.group_type || "group")} · ${this._number(Array.isArray(group.entity_ids) ? group.entity_ids.length : 0)} entities · ${this._number(group.duration_minutes)} min</div>
+        <div class="entity-list">${(Array.isArray(group.entity_ids) ? group.entity_ids : []).filter(id => typeof id === "string").map(id => `<code>${this._esc(id)}</code>`).join("")}</div>
+        ${Array.isArray(group.evidence) && group.evidence.length ? `<details><summary>Association evidence</summary><ul>${group.evidence.map(e => `<li>${this._esc(typeof e === "string" ? e : JSON.stringify(e))}</li>`).join("")}</ul></details>` : ""}
         <p class="muted">Association evidence only; root cause is not confirmed.</p>
       </article>`);
     return `
@@ -513,9 +519,16 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
 
   _integrations(a) {
     const inventory = a.integration_inventory || {};
-    const attention = inventory.attention_domains || a.integration_attention_domains || [];
-    const failed = a.failed_config_entry_domains || {};
-    const states = a.config_entry_states || {};
+    const rawAttention = Array.isArray(inventory.attention_domains)
+      ? inventory.attention_domains
+      : a.integration_attention_domains;
+    const attention = Array.isArray(rawAttention)
+      ? rawAttention.filter(item => typeof item === "string" || (item && typeof item === "object" && !Array.isArray(item)))
+      : [];
+    const failed = a.failed_config_entry_domains && typeof a.failed_config_entry_domains === "object" && !Array.isArray(a.failed_config_entry_domains)
+      ? a.failed_config_entry_domains : {};
+    const states = a.config_entry_states && typeof a.config_entry_states === "object" && !Array.isArray(a.config_entry_states)
+      ? a.config_entry_states : {};
     return `
       <div class="metrics">
         ${this._metric("Configured integrations", a.config_entry_count)}
@@ -533,8 +546,11 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
   }
 
   _investigations(a) {
-    const records = a.unavailable_investigations || [];
-    const counts = a.unavailable_investigation_status_counts || {};
+    const records = Array.isArray(a.unavailable_investigations)
+      ? a.unavailable_investigations.filter(item => item && typeof item === "object" && !Array.isArray(item))
+      : [];
+    const counts = a.unavailable_investigation_status_counts && typeof a.unavailable_investigation_status_counts === "object" && !Array.isArray(a.unavailable_investigation_status_counts)
+      ? a.unavailable_investigation_status_counts : {};
     return `
       <div class="metrics">
         ${this._metric("Total", a.unavailable_investigation_count)}
@@ -550,8 +566,8 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
           <div class="muted">${this._esc(item.group_type || "manual")} · started ${this._date(item.outage_started_at || item.created_at)}</div>
           ${item.reason ? `<p>${this._esc(item.reason)}</p>` : ""}
           ${item.user_note ? `<p><strong>Note:</strong> ${this._esc(item.user_note)}</p>` : ""}
-          ${item.entity_ids?.length ? `<details><summary>${item.entity_ids.length} associated entities</summary><div class="entity-list">${item.entity_ids.map(id => `<code>${this._esc(id)}</code>`).join("")}</div></details>` : ""}
-          ${item.evidence?.length ? `<details><summary>Evidence</summary><ul>${item.evidence.map(e => `<li>${this._esc(typeof e === "string" ? e : JSON.stringify(e))}</li>`).join("")}</ul></details>` : ""}
+          ${Array.isArray(item.entity_ids) && item.entity_ids.length ? `<details><summary>${item.entity_ids.length} associated entities</summary><div class="entity-list">${item.entity_ids.filter(id => typeof id === "string").map(id => `<code>${this._esc(id)}</code>`).join("")}</div></details>` : ""}
+          ${Array.isArray(item.evidence) && item.evidence.length ? `<details><summary>Evidence</summary><ul>${item.evidence.map(e => `<li>${this._esc(typeof e === "string" ? e : JSON.stringify(e))}</li>`).join("")}</ul></details>` : ""}
           <p class="muted">Status is a user-managed tracking label, not technical verification or entity suppression.</p>
         </article>`))}
       ${this._section("Status counts", `<div class="item-list">${Object.entries(counts).map(([key, value]) => `<div class="item"><strong>${this._esc(key.replaceAll("_", " "))}</strong><span>${this._number(value)}</span></div>`).join("") || '<p class="muted">No status counts.</p>'}</div>`)}
@@ -566,8 +582,11 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
         this._esc(entityId || "not configured") + '.</ha-alert>';
     }
     const attributes = state.attributes || {};
-    const records = Array.isArray(attributes.investigations) ? attributes.investigations : [];
-    const counts = attributes.status_counts && typeof attributes.status_counts === "object" ? attributes.status_counts : {};
+    const records = Array.isArray(attributes.investigations)
+      ? attributes.investigations.filter(item => item && typeof item === "object" && !Array.isArray(item))
+      : [];
+    const counts = attributes.status_counts && typeof attributes.status_counts === "object" && !Array.isArray(attributes.status_counts)
+      ? attributes.status_counts : {};
     const rows = Object.entries(counts).map(([key, value]) =>
       '<div class="item"><strong>' + this._esc(key.replaceAll("_", " ")) + '</strong><span>' + this._number(value) + '</span></div>'
     ).join("");
