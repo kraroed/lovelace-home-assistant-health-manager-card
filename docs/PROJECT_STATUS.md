@@ -24,12 +24,13 @@ The shared project handbook is maintained in the integration repository:
 PR #22: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/pull/22
 
 - Branch: `fix/expand-availability-history-events`
-- Current head: `b80afc348fa357c28e945a73c4c3eee4dd5b6afb`
+- Current head: `f16585cf402502862535e33bbd5c6473d8e57d12`
 - Adds tap-to-expand event details, one expanded event at a time, explanations, recorded timestamps, and affected entity IDs.
 - Uses the integration's current `became_unavailable` event action in the test fixture.
 - Falls back to paginated Health Overview availability events when the dedicated history sensor is absent or has an empty event list.
-- Adds tests for all current action explanations, collapsed details markup and shared one-at-a-time grouping, both fallback cases, malformed event collections, and unknown future actions.
-- Push run `52233078496` and pull_request run `52233083714` passed on this exact head.
+- Normalizes malformed event records and entity ID fields to prevent invalid data from breaking rendering.
+- Tests cover all current action explanations, collapsed details markup and shared one-at-a-time grouping, both fallback cases, malformed collections and records, invalid entity ID fields, and unknown future actions.
+- Push run `52233708560` and pull_request run `52233714810` passed on this exact head.
 - PR remains open and unmerged. User approval is required before merge.
 - Live installation test has not yet occurred; the user must install a released version after merge/release approval and confirm actual phone behavior.
 
@@ -37,8 +38,9 @@ PR #22: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/p
 PR #23: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/pull/23
 
 - Adds the card project status and development workflow documents and links to the shared integration handbook.
-- README now distinguishes the Health Overview primary entity from supporting detail/page entities and documents the History event fallback.
-- The branch remains open and unmerged; its CI must be checked against its latest head before approval.
+- README distinguishes the Health Overview primary entity from supporting detail/page entities, documents History fallback, and provides both HACS and Marketplace installation instructions.
+- Current branch head before this status refresh: `428d57baba5b2c9e8fc1da7f813fab7cfd64dd8e`; push run `52233879649` was queued at the last check. Reconcile the new head and exact CI after this update.
+- The branch remains open and unmerged.
 
 ## Required integration contract
 - Default history entity: `sensor.unavailable_entity_history_events`.
