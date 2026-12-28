@@ -50,7 +50,7 @@ PR #23: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/p
 - Default history entity: `sensor.unavailable_entity_history_events`.
 - Events are supplied through the history sensor's `events` attribute (or the supported consolidated availability-observation event attribute).
 - The card must preserve the distinction between unavailable, unknown, missing, and returned. Unknown is not confirmed recovery.
-- Event timestamp, action/event type, entity IDs, and optional note must be treated defensively; missing/malformed values must not break rendering.
+- The current event fields are timestamp (`occurred_at`), action (`action`), and entity ID list (`entity_ids`); missing or malformed values must not break rendering. User investigation notes belong to the saved investigation record, not the event record.
 - Report verification remains separate and is displayed in Overview. History UI changes must not alter report generation, archive verification, or Recorder overflow handling.
 
 ## Validation
