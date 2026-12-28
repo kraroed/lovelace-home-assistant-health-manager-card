@@ -546,9 +546,20 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
 
   _history(a) {
     const historyState = this._config.history_entity ? this._hass?.states?.[this._config.history_entity] : null;
-    const rawEvents = historyState?.attributes?.events || a.availability_observation_events || [];
-    const events = Array.isArray(rawEvents) ? rawEvents : [];
-    const eventCount = historyState?.state ?? a.availability_observation_event_count;
+    const historyEvents = historyState?.attributes?.events;
+    const overviewEvents = a.availability_observation_events;
+    const useHistoryEvents = Array.isArray(historyEvents) && historyEvents.length > 0;
+    const rawEvents = useHistoryEvents
+      ? historyEvents
+      : Array.isArray(overviewEvents)
+        ? overviewEvents
+        : Array.isArray(historyEvents)
+          ? historyEvents
+          : [];
+    const events = rawEvents;
+    const eventCount = useHistoryEvents
+      ? historyState?.state ?? a.availability_observation_event_count
+      : a.availability_observation_event_count ?? historyState?.state;
     const explanations = {
       became_unavailable: "The entity changed to unavailable.",
       recovered: "The entity returned to an available state.",
@@ -573,8 +584,13 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
         </div>
       </details>`;
     });
+    const historyHint = events.length
+      ? "Tap an event to view its details. A missing entity is not automatically treated as recovered."
+      : historyState
+        ? "No retained availability events are currently available. A missing entity is not automatically treated as recovered."
+        : "No events are available from the Health Overview data. Configure history_entity if you want to use the dedicated Unavailable Entity History Events sensor. A missing entity is not automatically treated as recovered.";
     return `<div class="muted">Retained events: ${this._number(eventCount)}</div>` +
-      this._section("Recent availability history", content, historyState ? "Tap an event to view its details. A missing entity is not automatically treated as recovered." : "To show event details, set history_entity to the Unavailable Entity History Events sensor. Tap an event to view its details. A missing entity is not automatically treated as recovered.");
+      this._section("Recent availability history", content, historyHint);
   }
 
   _render() {
