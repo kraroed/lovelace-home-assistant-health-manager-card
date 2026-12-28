@@ -24,13 +24,14 @@ The shared project handbook is maintained in the integration repository:
 PR #22: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/pull/22
 
 - Branch: `fix/expand-availability-history-events`
-- Current head: `f16585cf402502862535e33bbd5c6473d8e57d12`
+- Current head: `62c44c005a757a0487f4b9517d53ee409216e2b0`
 - Adds tap-to-expand event details, one expanded event at a time, explanations, recorded timestamps, and affected entity IDs.
 - Uses the integration's current `became_unavailable` event action in the test fixture.
 - Falls back to paginated Health Overview availability events when the dedicated history sensor is absent or has an empty event list.
 - Normalizes malformed event records and entity ID fields to prevent invalid data from breaking rendering.
-- Tests cover all current action explanations, collapsed details markup and shared one-at-a-time grouping, both fallback cases, malformed collections and records, invalid entity ID fields, and unknown future actions.
-- Push run `52233708560` and pull_request run `52233714810` passed on this exact head.
+- Preserves the expanded event by stable event identity when new events arrive and the card redraws.
+- Tests cover all current action explanations, collapsed details markup and shared one-at-a-time grouping, expansion-state identity across redraws, both fallback cases, malformed collections and records, invalid entity ID fields, and unknown future actions.
+- Push run `52234257417` and pull_request run `52234263612` passed on this exact head.
 - PR remains open and unmerged. User approval is required before merge.
 - Live installation test has not yet occurred; the user must install a released version after merge/release approval and confirm actual phone behavior.
 
@@ -39,7 +40,7 @@ PR #23: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/p
 
 - Adds the card project status and development workflow documents and links to the shared integration handbook.
 - README distinguishes the Health Overview primary entity from supporting detail/page entities, documents History fallback, and provides both HACS and Marketplace installation instructions.
-- Current branch head before this status refresh: `428d57baba5b2c9e8fc1da7f813fab7cfd64dd8e`; push run `52233879649` was queued at the last check. Reconcile the new head and exact CI after this update.
+- Current branch head before this status refresh: `dc8069dee30ee2f3fa1c492696310e17183c0b68`; push run `52233926445` and pull_request run `52233930886` passed on that exact head. This status refresh will create a new PR #23 head; recheck its CI.
 - The branch remains open and unmerged.
 
 ## Required integration contract
