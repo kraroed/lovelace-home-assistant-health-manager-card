@@ -1,6 +1,6 @@
 # Lovelace card project status
 
-**Last reconciled:** 2026-12-27 local date (GitHub Actions and commit timestamps are 2026-12-28 UTC). Recheck live GitHub before relying on this snapshot.
+**Last reconciled:** 2026-12-28. Recheck live GitHub before relying on this snapshot. Recheck live GitHub before relying on this snapshot.
 
 ## Purpose and ownership
 This repository owns the phone-friendly Lovelace presentation for [Home Assistant Health Manager](https://github.com/kraroed/home-assistant-health-manager). The integration owns collection, event schemas, analysis, storage, and services. The card must not infer diagnostic facts that the integration has not supplied.
@@ -25,7 +25,7 @@ The shared project handbook is maintained in the integration repository:
 PR #22: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/pull/22
 
 - Branch: `fix/expand-availability-history-events`
-- Current head at this reconciliation: `c04f93edc9259e795cad10ab73252d0a5bc4b4ce`
+- Current head at this reconciliation: `2b9b11f285006f1f5ba3a5aa3ad12c8f1e0b6590`
 - Adds tap-to-expand event details, one expanded event at a time, explanations, recorded timestamps, and affected entity IDs.
 - Uses the integration's current `became_unavailable` event action in the test fixture. Explanations cover all six availability actions plus `investigation_started` and all five `investigation_status_*` actions (`needs_review`, `investigating`, `waiting`, `resolved`, and `expected`). The empty-state helper only asks users to change `history_entity` when the dedicated sensor has a different entity ID on their installation.
 - Falls back to paginated Health Overview availability events when the dedicated history sensor is absent or has an empty event list.
@@ -33,7 +33,7 @@ PR #22: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/p
 - Preserves the expanded event by stable event identity when new events arrive and the card redraws.
 - Labels the count as total retained events and explains when the visible list contains only the most recent 100.
 - Tests cover all six availability actions and six user-investigation start/status actions, initially collapsed details markup, expansion/collapse state across redraws, shared one-at-a-time grouping, event identity across redraws, absent/empty sensor fallback, actual paginated detail-page sensor fallback, renamed-sensor guidance, malformed collections and records, invalid entity ID fields, unknown actions, neutral History heading, total-count versus visible-window wording, positive retained-event counts with unavailable rows from either source, and temporary disagreement between the dedicated-sensor and Health Overview counts.
-- Push run `52239688736` and pull_request run `52239695675` both passed on this exact head.
+- Push run `52243548129` and pull_request run `52243557420` both passed on this exact head. Each completed JavaScript syntax, Node tests, HACS metadata JSON, and HACS plugin validation.
 - PR remains open and unmerged. User approval is required before merge.
 - Live installation test has not yet occurred; the user must install a released version after merge/release approval and confirm actual phone behavior.
 
@@ -42,7 +42,7 @@ PR #23: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/p
 
 - Adds the card project status and development workflow documents and links to the shared integration handbook.
 - README distinguishes the Health Overview primary entity from supporting detail/page entities, documents the beta.27 fallback when the dedicated History sensor is unavailable, explicitly labels empty-array fallback and expandable event details as pending PR #22 behavior, and provides both HACS and Marketplace installation instructions.
-- Earlier README commit `c60c82439521e8188fb2013c6ba9a203e507d089` passed push run `52236836405` and pull_request run `52236844104`. README commit `018225d270b9ecb58103447d8c56543008ea1fad` distinguished beta.27's absent-sensor fallback from PR #22's pending empty-array fallback/expandable behavior. README commit `0695a247728194da0dad09963f07b3236c70be4a` also documents availability and user-investigation event types and identifies PR #22's action-specific explanations as pending. PR #23 head before this status refresh was `d0359b6fa2ebba6c7b49c38c0dbd3952adda9f3e`; push run `52239951834` and pull_request run `52239959199` both passed. This status update creates a new PR #23 head; recheck its exact-head CI before merge.
+- PR #23 current head: `a21472250be001fd2a1fd00e79e2954818745de4`; exact-head push run `52243410111` and pull_request run `52243416023` both passed. Both workflows validate JavaScript syntax, Node tests, HACS metadata JSON, and HACS plugin validation. The earlier README commits and the pending-feature distinctions remain documented in the PR history.
 - Because the README now documents PR #22's proposed empty-array fallback and expandable events as pending behavior, merge PR #22 before PR #23 if the README is to describe the merged feature. PR #23 also links to the integration handbook, so integration PR #24 must merge before PR #23. Integration PR #26 must merge before PR #24 because it fixes the source `detail_entities` reference to the entity ID documented by PR #24. PR #22 is independent of integration PRs #26/#24; preferred sequence is #26, #24, #22, #23. Each merge requires separate explicit approval.
 - The branch remains open and unmerged.
 
