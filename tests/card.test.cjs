@@ -466,10 +466,11 @@ test("history empty state does not deny retained events when the count is positi
   history.state = "5";
   history.attributes.events = [];
   delete card._hass.states["sensor.health_overview"].attributes.availability_observation_events;
-  delete card._hass.states["sensor.health_overview"].attributes.availability_observation_event_count;
+  card._hass.states["sensor.health_overview"].attributes.availability_observation_event_count = 0;
   card._tab = "history";
   card._render();
   const html = card.shadowRoot.innerHTML;
+  assert.ok(html.includes("Total retained events: 5"));
   assert.ok(html.includes("The integration reports 5 retained events, but no event records are available from the configured sources."));
   assert.ok(!html.includes("No retained availability events are currently available."));
 });
