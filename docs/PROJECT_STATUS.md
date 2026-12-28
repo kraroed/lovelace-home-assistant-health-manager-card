@@ -25,14 +25,15 @@ The shared project handbook is maintained in the integration repository:
 PR #22: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/pull/22
 
 - Branch: `fix/expand-availability-history-events`
-- Current head at this reconciliation: `2af810171f964fb17142ac00c942e34f779cb138`
+- Current head at this reconciliation: `f1ca70c71ffaf09660b76a58ebb350793f3e51bd`
 - Adds tap-to-expand event details, one expanded event at a time, explanations, recorded timestamps, and affected entity IDs.
 - Uses the integration's current `became_unavailable` event action in the test fixture.
 - Falls back to paginated Health Overview availability events when the dedicated history sensor is absent or has an empty event list.
 - Normalizes malformed event records and entity ID fields to prevent invalid data from breaking rendering.
 - Preserves the expanded event by stable event identity when new events arrive and the card redraws.
-- Tests cover all current action explanations, collapsed details markup and shared one-at-a-time grouping, expansion-state identity across redraws, both fallback cases, malformed collections and records, invalid entity ID fields, unknown future actions, and the empty-state guidance for configuring the dedicated sensor as an alternate source.
-- Push run `52235462372` and pull_request run `52235467765` both passed on this exact head.
+- Labels the count as total retained events and explains when the visible list contains only the most recent 100.
+- Tests cover all current action explanations, collapsed details markup and shared one-at-a-time grouping, expansion-state identity across redraws, both fallback cases, malformed collections and records, invalid entity ID fields, unknown future actions, empty-state alternate-source guidance, and total-count versus visible-window wording.
+- Push run `52236824273` and pull_request run `52236832161` both passed on this exact head.
 - PR remains open and unmerged. User approval is required before merge.
 - Live installation test has not yet occurred; the user must install a released version after merge/release approval and confirm actual phone behavior.
 
@@ -41,7 +42,7 @@ PR #23: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/p
 
 - Adds the card project status and development workflow documents and links to the shared integration handbook.
 - README distinguishes the Health Overview primary entity from supporting detail/page entities, documents History fallback in both the Notes section and six-view summary, and provides both HACS and Marketplace installation instructions.
-- README commit `4798e2485845fb65bd5bd64353ae65e2c62f5a8b` was validated by push run `52235436334` and pull_request run `52235441636`; both passed. Subsequent documentation/status commits are part of this same PR; always check the live PR head and its exact workflow runs before merge.
+- README commit `c60c82439521e8188fb2013c6ba9a203e507d089` was validated by push run `52236836405` and pull_request run `52236844104`; both passed. The README now explains that up to 100 recent events are displayed while the integration retains up to 1,000 locally. Subsequent documentation/status commits are part of this same PR; always check the live PR head and its exact workflow runs before merge.
 - The branch remains open and unmerged.
 
 ## Required integration contract
