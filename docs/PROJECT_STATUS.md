@@ -25,7 +25,7 @@ The shared project handbook is maintained in the integration repository:
 PR #22: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/pull/22
 
 - Branch: `fix/expand-availability-history-events`
-- Current head after beta.28 reconciliation: `9d79abe4589e8678960e229d913b052973a481b9`
+- Current head after beta.28 reconciliation: `d26186bdc8d0632365726abb54bb9aeac489c1d2`
 - Adds tap-to-expand event details, one expanded event at a time, explanations, recorded timestamps, and affected entity IDs.
 - Uses the integration's current `became_unavailable` event action in the test fixture. Explanations cover all six availability actions plus `investigation_started` and all five `investigation_status_*` actions (`needs_review`, `investigating`, `waiting`, `resolved`, and `expected`). The empty-state helper only asks users to change `history_entity` when the dedicated sensor has a different entity ID on their installation.
 - Falls back to paginated Health Overview availability events when the dedicated history sensor is absent or has an empty event list.
@@ -33,7 +33,7 @@ PR #22: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/p
 - Preserves the expanded event by stable event identity when new events arrive and the card redraws.
 - Labels the count as total retained events and explains when the visible list contains only the most recent 100.
 - Tests cover all six availability actions and six user-investigation start/status actions, initially collapsed details markup, expansion/collapse state across redraws, shared one-at-a-time grouping, event identity across redraws, absent/empty sensor fallback, actual paginated detail-page sensor fallback, renamed-sensor guidance, malformed collections and records, invalid entity ID fields, unknown actions, neutral History heading, total-count versus visible-window wording, positive retained-event counts with unavailable rows from either source, and temporary disagreement between the dedicated-sensor and Health Overview counts.
-- The updated beta.28-reconciled head `9d79abe4589e8678960e229d913b052973a481b9` passed exact-head push run `52347670855`: JavaScript syntax, all 63 Node tests, HACS metadata JSON, and HACS plugin validation passed. No pull_request-event run was returned for this head at the latest check.
+- The updated beta.28-reconciled head `d26186bdc8d0632365726abb54bb9aeac489c1d2` passed exact-head push run `52348537801`: JavaScript syntax, all 63 Node tests, HACS metadata JSON, and HACS plugin validation passed. No pull_request-event run was returned for this head at the latest check.
 - PR remains open and unmerged. User approval is required before merge.
 - The user confirmed the released beta.28 Repair History tab and both records in the live dashboard. This does not test PR #22's expandable availability History interaction. That interaction still requires a released build and a separate live phone check after explicit release approval.
 
@@ -93,8 +93,8 @@ CI checks JavaScript syntax, Node tests, HACS metadata JSON, and HACS plugin val
 
 
 ## Latest PR #22 reconciliation and documentation-branch state — 2026-12-28
-- Card PR #22 now carries the beta.28 Repair History implementation and configuration alongside the expandable availability History changes. Its exact head is `9d79abe4589e8678960e229d913b052973a481b9`.
-- Push workflow run `52347670855` passed all steps, including JavaScript syntax, all 63 Node tests, HACS metadata JSON, and HACS plugin validation. No pull_request-event run was returned for this exact head at the latest check.
+- Card PR #22 now carries the beta.28 Repair History implementation and configuration alongside the expandable availability History changes, the beta.28 version label, and HACS `render_readme: true` metadata. Its exact head is `d26186bdc8d0632365726abb54bb9aeac489c1d2`.
+- Push workflow run `52348537801` passed all steps, including JavaScript syntax, all 63 Node tests, HACS metadata JSON, and HACS plugin validation. An intermediate run `52348326108` failed HACS validation because the branch manifest lacked `render_readme: true`; the manifest was corrected before this successful run. No pull_request-event run was returned for this exact head at the latest check.
 - PR #22 remains open and unmerged. GitHub currently reports `mergeable: false`; compare against main shows the feature branch is one commit behind and diverged. Do not merge until mergeability is resolved and all checks are current.
 - User live validation of beta.28 confirms Repair History only; expandable availability History remains unvalidated in a released build.
 - Card documentation PR #23 branch `docs/project-handbook-links` was at `d4a05230b9b999294a6c9c091d2e7ad94081795c` before the status correction; the status-correction commit is `b7f64e720669bc2802e44c4736faddf916e1b00c`. Exact-head push run `52347965826` passed. No pull_request-event run was returned for that exact head. The branch is one commit behind and diverged from beta.28 `main`; GitHub reports PR #23 `mergeable: false`.
