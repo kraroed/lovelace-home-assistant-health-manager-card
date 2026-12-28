@@ -27,7 +27,7 @@ PR #22: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/p
 - Branch: `fix/expand-availability-history-events`
 - Current head at this reconciliation: `5a45a014a91a5be085307b3ae0d4ecb77efda9ac`
 - Adds tap-to-expand event details, one expanded event at a time, explanations, recorded timestamps, and affected entity IDs.
-- Uses the integration's current `became_unavailable` event action in the test fixture.
+- Uses the integration's current `became_unavailable` event action in the test fixture. Explanations cover all six availability actions plus `investigation_started` and all five `investigation_status_*` actions (`needs_review`, `investigating`, `waiting`, `resolved`, and `expected`).
 - Falls back to paginated Health Overview availability events when the dedicated history sensor is absent or has an empty event list.
 - Normalizes malformed event records and entity ID fields to prevent invalid data from breaking rendering.
 - Preserves the expanded event by stable event identity when new events arrive and the card redraws.
