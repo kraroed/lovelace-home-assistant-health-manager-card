@@ -460,6 +460,30 @@ test("history empty state describes the dedicated sensor as an alternate source"
   assert.ok(card.shadowRoot.innerHTML.includes("If the dedicated Unavailable Entity History Events sensor has a different entity ID on your installation, set history_entity to that ID."));
 });
 
+test("history empty state does not deny retained events when the count is positive but event rows are unavailable", () => {
+  const card = createCard();
+  const history = card._hass.states["sensor.unavailable_entity_history_events"];
+  history.state = "5";
+  history.attributes.events = [];
+  delete card._hass.states["sensor.health_overview"].attributes.availability_observation_events;
+  delete card._hass.states["sensor.health_overview"].attributes.availability_observation_event_count;
+  card._tab = "history";
+  card._render();
+  const html = card.shadowRoot.innerHTML;
+  assert.ok(html.includes("The integration reports 5 retained events, but no event records are available from the configured sources."));
+  assert.ok(!html.includes("No retained availability events are currently available."));
+});
+
+test("history empty state reports a positive Health Overview count when the dedicated sensor is absent", () => {
+  const card = createCard();
+  delete card._hass.states["sensor.unavailable_entity_history_events"];
+  delete card._hass.states["sensor.health_overview"].attributes.availability_observation_events;
+  card._hass.states["sensor.health_overview"].attributes.availability_observation_event_count = 7;
+  card._tab = "history";
+  card._render();
+  assert.ok(card.shadowRoot.innerHTML.includes("The integration reports 7 retained events, but no event records are available from the configured sources."));
+});
+
 test("history ignores malformed event collections without breaking rendering", () => {
   const card = createCard();
   card._hass.states["sensor.unavailable_entity_history_events"].attributes.events = { malformed: true };
