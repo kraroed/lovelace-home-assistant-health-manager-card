@@ -344,6 +344,25 @@ test("history ignores malformed event collections without breaking rendering", (
   assert.ok(card.shadowRoot.innerHTML.includes("No retained availability events are currently available."));
 });
 
+test("history safely renders malformed event records and entity ID fields", () => {
+  const card = createCard();
+  card._hass.states["sensor.unavailable_entity_history_events"].attributes.events = [
+    null,
+    "not-an-event-object",
+    { action: "malformed_ids", entity_ids: "sensor.not_an_array" },
+    { action: "filtered_ids", entity_ids: [null, 42, "sensor.valid"] },
+    { action: "single_id_fallback", entity_ids: [], entity_id: "sensor.single" },
+  ];
+  card._tab = "history";
+  assert.doesNotThrow(() => card._render());
+  const html = card.shadowRoot.innerHTML;
+  assert.ok(html.includes("sensor.valid"));
+  assert.ok(html.includes("sensor.single"));
+  assert.ok(!html.includes("sensor.not_an_array"));
+  assert.ok(html.includes("No entity IDs recorded."));
+  assert.ok(!html.includes("NaN"));
+});
+
 test("unknown history actions use a safe generic explanation", () => {
   const card = createCard();
   card._hass.states["sensor.unavailable_entity_history_events"].attributes.events = [
