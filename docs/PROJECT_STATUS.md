@@ -31,7 +31,7 @@ PR #22: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/p
 - Normalizes malformed event records and entity ID fields to prevent invalid data from breaking rendering.
 - Preserves the expanded event by stable event identity when new events arrive and the card redraws.
 - Tests cover all current action explanations, collapsed details markup and shared one-at-a-time grouping, expansion-state identity across redraws, both fallback cases, malformed collections and records, invalid entity ID fields, unknown future actions, and the empty-state guidance for configuring the dedicated sensor as an alternate source.
-- Push run `52235462372` passed on this exact head; pull_request run `52235467765` was in progress at this reconciliation. Earlier head `62c44c005a757a0487f4b9517d53ee409216e2b0` had both workflows pass (runs `52234257417` and `52234263612`).
+- Push run `52235462372` and pull_request run `52235467765` both passed on this exact head.
 - PR remains open and unmerged. User approval is required before merge.
 - Live installation test has not yet occurred; the user must install a released version after merge/release approval and confirm actual phone behavior.
 
@@ -40,7 +40,7 @@ PR #23: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/p
 
 - Adds the card project status and development workflow documents and links to the shared integration handbook.
 - README distinguishes the Health Overview primary entity from supporting detail/page entities, documents History fallback in both the Notes section and six-view summary, and provides both HACS and Marketplace installation instructions.
-- README commit `4798e2485845fb65bd5bd64353ae65e2c62f5a8b` was validated by push run `52235436334` and pull_request run `52235441636`; both passed. This status-document refresh itself will create a new PR #23 head; recheck live CI before merge.
+- README commit `4798e2485845fb65bd5bd64353ae65e2c62f5a8b` was validated by push run `52235436334` and pull_request run `52235441636`; both passed. At this reconciliation, PR #23 status-document head was `78ac55b9da16732cc7eb8fd2a68df691ebadb5bf`, with push run `52235598645` and pull_request run `52235604029` in progress. This status update creates a subsequent head; recheck live CI before merge.
 - The branch remains open and unmerged.
 
 ## Required integration contract
