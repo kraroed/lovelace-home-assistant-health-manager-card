@@ -315,6 +315,25 @@ test("history event details are collapsed and share a one-at-a-time details grou
   assert.doesNotMatch(html, /<details[^>]*\bopen(?:\s|>)/);
 });
 
+test("history event expansion and collapse state survive card redraws", () => {
+  const card = createCard();
+  card._hass.states["sensor.unavailable_entity_history_events"].attributes.events = [
+    { action: "became_unavailable", occurred_at: "2026-11-23T09:00:00Z", entity_ids: ["sensor.toggle"] },
+  ];
+  card._tab = "history";
+  card._render();
+  assert.equal(card.shadowRoot.details.length, 1);
+  assert.equal(card.shadowRoot.details[0].open, false);
+
+  card.shadowRoot.details[0].open = true;
+  card._render();
+  assert.equal(card.shadowRoot.details[0].open, true);
+
+  card.shadowRoot.details[0].open = false;
+  card._render();
+  assert.equal(card.shadowRoot.details[0].open, false);
+});
+
 test("keeps an expanded history event attached to its identity when newer events arrive", () => {
   const card = createCard();
   const history = card._hass.states["sensor.unavailable_entity_history_events"];
