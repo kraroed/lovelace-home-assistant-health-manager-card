@@ -70,6 +70,7 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
       title: "Home Assistant Health",
       entity: DEFAULT_ENTITY,
       history_entity: "sensor.unavailable_entity_history_events",
+      repair_investigations_entity: "sensor.repair_investigations",
       report_verification_entity: "sensor.diagnostic_report_verification",
       ...config,
     };
@@ -283,7 +284,7 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
     const tabs = [
       ["overview", "Overview"], ["unavailable", "Unavailable"],
       ["unknown", "Unknown"], ["integrations", "Integrations"],
-      ["investigations", "Investigations"], ["history", "History"],
+      ["investigations", "Investigations"], ["repair_history", "Repair History"], ["history", "History"],
     ];
     return '<nav aria-label="Health views">' + tabs.map(([id, label]) =>
       `<button data-tab="${id}" class="${this._tab === id ? "active" : ""}" aria-pressed="${this._tab === id}">${label}</button>`
@@ -557,6 +558,46 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
     `;
   }
 
+  _repairHistory() {
+    const entityId = this._config.repair_investigations_entity;
+    const state = entityId ? this._hass?.states?.[entityId] : null;
+    if (!state) {
+      return '<ha-alert alert-type="warning">Repair investigation history is unavailable. Expected entity: ' +
+        this._esc(entityId || "not configured") + '.</ha-alert>';
+    }
+    const attributes = state.attributes || {};
+    const records = Array.isArray(attributes.investigations) ? attributes.investigations : [];
+    const counts = attributes.status_counts && typeof attributes.status_counts === "object" ? attributes.status_counts : {};
+    const rows = Object.entries(counts).map(([key, value]) =>
+      '<div class="item"><strong>' + this._esc(key.replaceAll("_", " ")) + '</strong><span>' + this._number(value) + '</span></div>'
+    ).join("");
+    const list = this._list(records, item => {
+      const verification = item.prompt_verification && typeof item.prompt_verification === "object" ? item.prompt_verification : {};
+      const exists = verification.exists === true ? "Yes" : verification.exists === false ? "No" : "Not reported";
+      const readable = verification.readable === true ? "Yes" : verification.readable === false ? "No" : "Not reported";
+      const file = verification.path || item.prompt_path;
+      return '<article class="record">' +
+        '<div class="record-heading"><strong>' + this._esc(item.title || item.plan_id || "Untitled investigation") + '</strong><span class="pill">' + this._esc(item.status || "unknown") + '</span></div>' +
+        '<p class="muted">' + this._esc(String(item.severity || "unspecified").toUpperCase()) + ' severity · ' + this._number(item.generation_count) + ' prompt generations</p>' +
+        '<div class="item-list">' +
+        '<div class="item"><strong>Prompt verification</strong><span>' + this._esc(verification.status || "not reported") + '</span></div>' +
+        '<div class="item"><strong>File exists</strong><span>' + exists + '</span></div>' +
+        '<div class="item"><strong>Readable</strong><span>' + readable + '</span></div>' +
+        '<div class="item"><strong>Last generated</strong><span>' + this._date(item.last_generated_at) + '</span></div>' +
+        '<div class="item"><strong>First generated</strong><span>' + this._date(item.first_generated_at) + '</span></div></div>' +
+        (item.plan_id ? '<p>Plan ID: <code>' + this._esc(item.plan_id) + '</code></p>' : '') +
+        (file ? '<p>Prompt file: <code>' + this._esc(file) + '</code></p>' : '') +
+        (verification.error ? '<p class="muted">' + this._esc(verification.error) + '</p>' : '') +
+        '<p class="muted">Status is a user-managed tracking label. Prompt verification confirms file availability/readability, not that the underlying issue is fixed.</p></article>';
+    });
+    return '<div class="metrics">' +
+      this._metric("Retained investigations", records.length) +
+      this._metric("Retention limit", attributes.retained_limit) + '</div>' +
+      this._section("Focused repair-prompt history", list,
+        "These locally stored focused-prompt records are separate from unavailable-entity investigations. No repairs are executed.") +
+      this._section("Status counts", '<div class="item-list">' + (rows || '<p class="muted">No status counts reported.</p>') + '</div>');
+  }
+
   _history(a) {
     const historyState = this._config.history_entity ? this._hass?.states?.[this._config.history_entity] : null;
     const historyEvents = historyState?.attributes?.events;
@@ -678,6 +719,7 @@ class HomeAssistantHealthManagerCard extends HTMLElement {
           unknown: () => this._unknown(attrs),
           integrations: () => this._integrations(attrs),
           investigations: () => this._investigations(attrs),
+          repair_history: () => this._repairHistory(),
           history: () => this._history(attrs),
         }[this._tab] || (() => this._overview(attrs, state)))();
 
