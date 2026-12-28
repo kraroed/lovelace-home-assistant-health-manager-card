@@ -4,7 +4,7 @@
 
 A standalone Lovelace card for the [Home Assistant Health Manager](https://github.com/kraroed/home-assistant-health-manager) integration.
 
-The card reads the integration's consolidated **Health Overview** sensor and presents its data in six responsive views:
+The card reads the integration's consolidated **Health Overview** sensor and presents its data in seven responsive views:
 
 - **Overview** — overall status, issue counts, platform updates, compatibility, diagnostic coverage, and diagnostic report verification (file existence, readability, size, modification time, and path).
 - **Unavailable** — current and persistent outages, evidence-based groups, missing entities, and affected entity IDs.
@@ -12,6 +12,7 @@ The card reads the integration's consolidated **Health Overview** sensor and pre
 - **Integrations** — failed integrations, attention domains, and integration state information.
 - **Investigations** — unavailable investigation records, status counts, evidence, notes, and affected entities.
 - **History** — recent availability and user-investigation events, preferring the dedicated history sensor and falling back to paginated Health Overview detail data when that sensor is unavailable.
+- **Repair History** — focused repair-prompt investigations from `sensor.repair_investigations`, including title, severity, tracking status, generation count, timestamps, prompt-file verification, status counts, and retention limit.
 
 The card includes explicit entity-classification workflows in the **Unknown** view. The classification list supports searching friendly names and entity IDs, filtering to all, unclassified, or already-classified entities, and selecting all visible unclassified matches while retaining selections across filter changes. Select currently unknown non-button entities, choose a classification, enter one shared reason, review the exact selection, and confirm a single bulk save. Saved classifications that are due for review can also be selected, inspected with their existing classification and reason, previewed, and confirmed in one bulk review operation. Review confirmation records the review date only; it never changes the saved classification or reason. Neither workflow automatically classifies entities, suppresses alerts, dismisses investigations, or changes investigation statuses.
 
@@ -20,7 +21,7 @@ The card includes explicit entity-classification workflows in the **Unknown** vi
 - Home Assistant with Lovelace.
 - The Home Assistant Health Manager integration installed and configured.
 - The integration's Health Overview sensor available.
-- Use compatible releases of the integration and card. As of **2026-12-27**, the latest published releases are integration **0.1.0-beta.18** and card **0.1.0-beta.27**. These are the current release references, not a claim that every older release is incompatible.
+- Use compatible releases of the integration and card. As of **2026-12-28**, the latest published releases are integration **0.1.0-beta.18** and card **0.1.0-beta.28**. These are the current release references, not a claim that every older release is incompatible.
 - For bulk classification, the integration must provide the `entity_ids` service support used by the card. Integration **0.1.0-beta.15** includes the required classification helper fixes; later integration releases include that release's changes.
 
 ### Relevant feature history
@@ -84,7 +85,8 @@ report_verification_entity: sensor.your_diagnostic_report_verification
 ## Notes
 
 - The Health Overview sensor is the card's primary entity. The card also merges supported detail sensors and paginated detail-page entities for collections that do not fit safely in the overview attributes; report verification and retained History events have their own supporting data sources.
-- In the published beta.27 card, the History view prefers events from the configured Unavailable Entity History Events sensor and falls back to the paginated `availability_observation_events` collection exposed through Health Overview detail-page sensors when the dedicated sensor is unavailable. If the dedicated sensor exists with an empty event array, beta.27 currently displays an empty history rather than using the fallback. Open card PR #22 proposes treating an empty array like an unavailable sensor, adding action-specific explanations for availability and user-investigation events, and making event details expandable; those improvements are not part of the published beta.27 release.
+- In the published beta.28 card, the availability **History** view prefers events from the configured Unavailable Entity History Events sensor and falls back to the paginated `availability_observation_events` collection exposed through Health Overview detail-page sensors when the dedicated sensor is unavailable. If the dedicated sensor exists with an empty event array, beta.28 currently displays an empty history rather than using the fallback. Open card PR #22 proposes treating an empty array like an unavailable sensor, adding action-specific explanations for availability and user-investigation events, and making event details expandable; those improvements are not part of beta.28.
+- The separate **Repair History** view was introduced in beta.28. It reads `sensor.repair_investigations` by default and displays focused repair-investigation records, their tracking status and generation metadata, prompt-file verification details, status counts, and the configured retention limit. Override the source with `repair_investigations_entity` if the sensor has a different entity ID on your installation.
 - The History list shows at most the 100 most recent events. The integration can retain up to 1,000 events locally, so the total retained-event count may be larger than the number of rows shown.
 - When `sensor.diagnostic_report_verification` is available, the Overview displays its verification status and report-file metadata. Recorder overflow is described as preserved only when the integration reports a verified archive; existing but corrupt, unreadable, or incomplete files are clearly distinguished from missing files.
 - If the report-verification sensor is unavailable, the card explicitly shows that verification is unavailable and does not infer preservation from a stored file path.
