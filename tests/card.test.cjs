@@ -309,7 +309,7 @@ test("history event details are collapsed and share a one-at-a-time details grou
   card._tab = "history";
   card._render();
   const html = card.shadowRoot.innerHTML;
-  const details = [...html.matchAll(/<details class="record history-event" name="availability-history">/g)];
+  const details = [...html.matchAll(/<details class="record history-event" name="availability-history" data-details-key="[^"]*">/g)];
   assert.equal(details.length, 2);
   assert.equal((html.match(/<summary>/g) || []).length, 2);
   assert.doesNotMatch(html, /<details[^>]*\bopen(?:\s|>)/);
