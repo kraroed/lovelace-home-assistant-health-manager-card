@@ -11,7 +11,7 @@ The card reads the integration's consolidated **Health Overview** sensor and pre
 - **Unknown** — raw and actionable unknown counts, saved classification totals, domain counts, and reviews due.
 - **Integrations** — failed integrations, attention domains, and integration state information.
 - **Investigations** — unavailable investigation records, status counts, evidence, notes, and affected entities.
-- **History** — recent availability events when the optional history sensor is configured.
+- **History** — recent availability events, preferring the dedicated history sensor when it contains events and otherwise falling back to paginated Health Overview detail data.
 
 The card includes explicit entity-classification workflows in the **Unknown** view. The classification list supports searching friendly names and entity IDs, filtering to all, unclassified, or already-classified entities, and selecting all visible unclassified matches while retaining selections across filter changes. Select currently unknown non-button entities, choose a classification, enter one shared reason, review the exact selection, and confirm a single bulk save. Saved classifications that are due for review can also be selected, inspected with their existing classification and reason, previewed, and confirmed in one bulk review operation. Review confirmation records the review date only; it never changes the saved classification or reason. Neither workflow automatically classifies entities, suppresses alerts, dismisses investigations, or changes investigation statuses.
 
