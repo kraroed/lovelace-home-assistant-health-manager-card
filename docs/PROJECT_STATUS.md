@@ -24,11 +24,21 @@ The shared project handbook is maintained in the integration repository:
 PR #22: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/pull/22
 
 - Branch: `fix/expand-availability-history-events`
-- Head: `47c2434f19454e5d32d5b0fc3493c480d047c616`
-- Adds tap-to-expand event details, one expanded event at a time, explanation, recorded timestamp, and affected entity IDs.
-- The two CI runs for this head passed (push run 47938269344 and pull_request run 47938306446).
-- PR was open and unmerged at last check. User approval is required before merge.
+- Current head: `b80afc348fa357c28e945a73c4c3eee4dd5b6afb`
+- Adds tap-to-expand event details, one expanded event at a time, explanations, recorded timestamps, and affected entity IDs.
+- Uses the integration's current `became_unavailable` event action in the test fixture.
+- Falls back to paginated Health Overview availability events when the dedicated history sensor is absent or has an empty event list.
+- Adds tests for all current action explanations, collapsed details markup and shared one-at-a-time grouping, both fallback cases, malformed event collections, and unknown future actions.
+- Push run `52233078496` and pull_request run `52233083714` passed on this exact head.
+- PR remains open and unmerged. User approval is required before merge.
 - Live installation test has not yet occurred; the user must install a released version after merge/release approval and confirm actual phone behavior.
+
+## Documentation change
+PR #23: https://github.com/kraroed/lovelace-home-assistant-health-manager-card/pull/23
+
+- Adds the card project status and development workflow documents and links to the shared integration handbook.
+- README now distinguishes the Health Overview primary entity from supporting detail/page entities and documents the History event fallback.
+- The branch remains open and unmerged; its CI must be checked against its latest head before approval.
 
 ## Required integration contract
 - Default history entity: `sensor.unavailable_entity_history_events`.
