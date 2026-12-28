@@ -454,6 +454,7 @@ test("history empty state describes the dedicated sensor as an alternate source"
   const card = createCard();
   delete card._hass.states["sensor.unavailable_entity_history_events"];
   card._hass.states["sensor.health_overview"].attributes.availability_observation_events = [];
+  card._hass.states["sensor.health_overview"].attributes.availability_observation_event_count = 0;
   card._tab = "history";
   card._render();
   assert.ok(card.shadowRoot.innerHTML.includes("No events are available from the Health Overview data."));
@@ -487,8 +488,10 @@ test("history empty state reports a positive Health Overview count when the dedi
 
 test("history ignores malformed event collections without breaking rendering", () => {
   const card = createCard();
+  card._hass.states["sensor.unavailable_entity_history_events"].state = "0";
   card._hass.states["sensor.unavailable_entity_history_events"].attributes.events = { malformed: true };
   card._hass.states["sensor.health_overview"].attributes.availability_observation_events = "not-an-array";
+  card._hass.states["sensor.health_overview"].attributes.availability_observation_event_count = 0;
   card._tab = "history";
   assert.doesNotThrow(() => card._render());
   assert.ok(card.shadowRoot.innerHTML.includes("No retained availability events are currently available."));
